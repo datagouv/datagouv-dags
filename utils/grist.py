@@ -20,10 +20,17 @@ headers = {
 def handle_grist_error(response: requests.Response) -> None:
     try:
         response.raise_for_status()
-    except Exception:
+    except Exception as exc:
         logging.error(response.status_code)
         logging.error(response.text)
-        raise Exception(f"Grist error: '{response.json()['error']}'")
+        detail = ""
+        try:
+            payload = response.json()
+            if isinstance(payload, dict):
+                detail = payload.get("error", "")
+        except ValueError:
+            detail = response.text[:200] if response.text else "no response body"
+        raise Exception(f"Grist error ({response.status_code}): '{detail}'") from exc
 
 
 class GristTable:
