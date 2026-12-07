@@ -17,6 +17,9 @@ from datagouvfr_data_pipelines.utils.datagouv import (
     SPAM_WORDS,
     local_client,
 )
+from datagouvfr_data_pipelines.utils.datagouv_pagination import (
+    get_all_from_api_query,
+)
 from datagouvfr_data_pipelines.utils.filesystem import File
 from datagouvfr_data_pipelines.utils.grist import GRIST_UI_URL, GristTable
 from datagouvfr_data_pipelines.utils.retry import RequestRetry
@@ -26,6 +29,10 @@ from langdetect import detect
 
 DAG_NAME = "dgv_bizdev"
 TMP_FOLDER = f"{AIRFLOW_DAG_TMP}{DAG_NAME}/"
+# Minimum spacing (seconds) between two data.gouv API pages when crawling huge
+# collections. The upstream API has no published rate limit: this is a guard
+# against hammering it with back-to-back page requests (issue #854).
+API_PAGE_MIN_INTERVAL = 0.2
 api_metrics_url = "https://metric-api.data.gouv.fr/"
 grist_edito = "4MdJUBsdSgjE"
 grist_curation = "muvJRZ9cTGep"
@@ -187,9 +194,11 @@ async def classify_user(user):
 
 
 async def get_suspect_users():
-    users = local_client.get_all_from_api_query(
-        "api/1/users/",
+    users = get_all_from_api_query(
+        local_client,
+        "api/1/users/?page_size=100",
         mask="data{id,about,metrics}",
+        min_interval=API_PAGE_MIN_INTERVAL,
     )
     tasks = [asyncio.create_task(classify_user(k)) for k in users]
     results = await asyncio.gather(*tasks)
@@ -303,9 +312,11 @@ def process_potential_spam():
     for obj in search_types:
         print("   - Starting with", obj)
         for word in SPAM_WORDS:
-            data = local_client.get_all_from_api_query(
-                f"api/1/{obj}/?q={word}",
+            data = get_all_from_api_query(
+                local_client,
+                f"api/1/{obj}/?q={word}&page_size=100",
                 mask="data{badges,organization,owner,id,name,title,metrics,created_at,since}",
+                min_interval=API_PAGE_MIN_INTERVAL,
             )
             for d in data:
                 should_add = True

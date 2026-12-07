@@ -92,10 +92,17 @@ _stub_module(
     prod_client=MagicMock(),
 )
 _stub_module("datagouvfr_data_pipelines.utils.postgres", PostgresClient=MagicMock())
+# Keep the lightweight identity passthrough for simple_connection_retry (task
+# modules import it, we do not want real retries with backoff during tests) but
+# expose the real retry builder so that utils.datagouv_pagination can build a
+# genuine tenacity decorator and be exercised by its own test suite.
+_real_retry = importlib.import_module("datagouvfr_data_pipelines.utils.retry")
 _stub_module(
     "datagouvfr_data_pipelines.utils.retry",
     simple_connection_retry=lambda f: f,
     RequestRetry=MagicMock(),
+    _simple_connection_retry=_real_retry._simple_connection_retry,
+    retry_on=_real_retry.retry_on,
 )
 _stub_module("datagouvfr_data_pipelines.utils.download", download_files=MagicMock())
 # Keep the real filesystem helpers (tested by the metrics suite) but avoid

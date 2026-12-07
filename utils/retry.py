@@ -2,7 +2,7 @@ import logging
 from typing import Callable
 
 import requests
-from tenacity import retry, stop_after_attempt, wait_exponential
+from tenacity import retry, retry_if_exception, stop_after_attempt, wait_exponential
 
 
 def log_retry_attempt(state):
@@ -31,6 +31,23 @@ def _simple_connection_retry(
 
 
 simple_connection_retry = _simple_connection_retry()
+
+
+def retry_on(predicate: Callable[[BaseException], bool]):
+    """Build a retry decorator that retries when ``predicate`` says so.
+
+    The predicate is called with each exception raised by the wrapped function;
+    returning ``True`` triggers a retry. Thin wrapper around
+    :func:`_simple_connection_retry` so callers do not need tenacity-specific
+    knowledge.
+
+    Args:
+        predicate: callable taking an exception and returning whether to retry.
+
+    Returns:
+        A tenacity retry decorator with the shared connection-retry settings.
+    """
+    return _simple_connection_retry(retry=retry_if_exception(predicate))
 
 
 class RequestRetry:
