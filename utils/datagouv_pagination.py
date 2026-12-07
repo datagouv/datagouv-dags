@@ -7,11 +7,16 @@ from datagouvfr_data_pipelines.utils.retry import retry_on
 _RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
 
 
-class HttpxPaginatedClient(Protocol):
-    """Minimal client interface needed to paginate through a JSON API.
+class DataGouvPaginatedClient(Protocol):
+    """Client interface needed to paginate through the data.gouv.fr API.
 
-    httpx-only: the pagination is done through ``session``, an ``httpx.Client``
-    (e.g. the one owned by ``datagouv.Client``).
+    This targets the data.gouv.fr pagination scheme: the next page URL is
+    returned in the JSON body itself (default key ``next_page``), and the
+    current page is fetched with ``httpx.Client.get``. Other pagination
+    schemes (e.g. link in a response header or cursor) are out of scope.
+
+    ``session`` is the ``httpx.Client`` owned by ``datagouv.Client``, which
+    matches this interface.
     """
 
     base_url: str
@@ -35,7 +40,7 @@ def _is_retryable_api_error(exc: BaseException) -> bool:
 
 @retry_on(_is_retryable_api_error)
 def _get_api_page(
-    client: HttpxPaginatedClient, url: str, headers: dict[str, str]
+    client: DataGouvPaginatedClient, url: str, headers: dict[str, str]
 ) -> httpx.Response:
     response = client.session.get(url, headers=headers)
     response.raise_for_status()
@@ -47,7 +52,7 @@ def _get_api_page(
 
 
 def get_all_from_api_query(
-    client: HttpxPaginatedClient,
+    client: DataGouvPaginatedClient,
     base_query: str,
     next_page: str = "next_page",
     mask: str | None = None,

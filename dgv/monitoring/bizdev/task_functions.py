@@ -17,9 +17,11 @@ from datagouvfr_data_pipelines.utils.datagouv import (
     SPAM_WORDS,
     local_client,
 )
+from datagouvfr_data_pipelines.utils.datagouv_pagination import (
+    get_all_from_api_query,
+)
 from datagouvfr_data_pipelines.utils.filesystem import File
 from datagouvfr_data_pipelines.utils.grist import GRIST_UI_URL, GristTable
-from datagouvfr_data_pipelines.utils.httpx_api import get_all_from_api_query
 from datagouvfr_data_pipelines.utils.retry import RequestRetry
 from datagouvfr_data_pipelines.utils.s3 import S3Client
 from datagouvfr_data_pipelines.utils.tchap import send_message

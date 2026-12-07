@@ -3,7 +3,7 @@ from typing import Any
 
 import httpx
 import pytest
-from datagouvfr_data_pipelines.utils import httpx_api
+from datagouvfr_data_pipelines.utils import datagouv_pagination
 from tenacity import stop_after_attempt, wait_none
 
 
@@ -16,8 +16,10 @@ class FakeClient:
 
 @pytest.fixture(autouse=True)
 def _fast_retries(monkeypatch):
-    monkeypatch.setattr(httpx_api._get_api_page.retry, "wait", wait_none())
-    monkeypatch.setattr(httpx_api._get_api_page.retry, "stop", stop_after_attempt(3))
+    monkeypatch.setattr(datagouv_pagination._get_api_page.retry, "wait", wait_none())
+    monkeypatch.setattr(
+        datagouv_pagination._get_api_page.retry, "stop", stop_after_attempt(3)
+    )
 
 
 def _response(request, status=200, *, json=None, headers=None):
@@ -39,7 +41,7 @@ def test_get_all_from_api_query_paginates_and_sets_mask():
         return _response(request, json=pages[str(request.url)])
 
     items = list(
-        httpx_api.get_all_from_api_query(
+        datagouv_pagination.get_all_from_api_query(
             FakeClient(get), "api/1/objects/?page_size=100", mask="data{id}"
         )
     )
@@ -63,7 +65,9 @@ def test_get_all_from_api_query_retries_redirect():
         return _response(request, json={"data": [{"id": "1"}], "next_page": None})
 
     items = list(
-        httpx_api.get_all_from_api_query(FakeClient(get), "api/1/users/?page=1")
+        datagouv_pagination.get_all_from_api_query(
+            FakeClient(get), "api/1/users/?page=1"
+        )
     )
 
     assert items == [{"id": "1"}]
@@ -84,7 +88,9 @@ def test_get_all_from_api_query_retries_connection_drops():
         return _response(request, json={"data": [{"id": "1"}], "next_page": None})
 
     items = list(
-        httpx_api.get_all_from_api_query(FakeClient(get), "api/1/users/?page=1")
+        datagouv_pagination.get_all_from_api_query(
+            FakeClient(get), "api/1/users/?page=1"
+        )
     )
 
     assert items == [{"id": "1"}]
@@ -100,7 +106,11 @@ def test_get_all_from_api_query_does_not_retry_client_errors():
         return _response(httpx.Request("GET", url, headers=headers), 404)
 
     with pytest.raises(httpx.HTTPStatusError):
-        list(httpx_api.get_all_from_api_query(FakeClient(get), "api/1/users/?page=1"))
+        list(
+            datagouv_pagination.get_all_from_api_query(
+                FakeClient(get), "api/1/users/?page=1"
+            )
+        )
 
     assert calls == 1
 
@@ -127,10 +137,10 @@ def test_get_all_from_api_query_throttles_between_pages(monkeypatch):
         slept.append(seconds)
         fake_clock["now"] += seconds
 
-    monkeypatch.setattr(httpx_api.time, "monotonic", fake_monotonic)
-    monkeypatch.setattr(httpx_api.time, "sleep", fake_sleep)
+    monkeypatch.setattr(datagouv_pagination.time, "monotonic", fake_monotonic)
+    monkeypatch.setattr(datagouv_pagination.time, "sleep", fake_sleep)
     items = list(
-        httpx_api.get_all_from_api_query(
+        datagouv_pagination.get_all_from_api_query(
             FakeClient(get), "api/1/objects/?page_size=100", min_interval=0.5
         )
     )
