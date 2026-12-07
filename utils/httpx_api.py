@@ -1,3 +1,4 @@
+import time
 from typing import Any, Iterator, Protocol
 
 import httpx
@@ -51,6 +52,7 @@ def get_all_from_api_query(
     next_page: str = "next_page",
     mask: str | None = None,
     _ignore_base_url: bool = False,
+    min_interval: float = 0.0,
 ) -> Iterator[dict]:
     """Iterate over all items of a paginated JSON API query.
 
@@ -66,6 +68,8 @@ def get_all_from_api_query(
         next_page: dotted key holding the next page URL in the JSON response.
         mask: optional ``X-fields`` mask applied to the response.
         _ignore_base_url: do not prefix ``base_query`` with the client base URL.
+        min_interval: minimum number of seconds between two page requests, to
+            throttle crawling of a large collection. ``0`` disables it.
 
     Yields:
         Each item of the ``data`` field, page after page.
@@ -77,7 +81,11 @@ def get_all_from_api_query(
     url: str | None = (
         base_query if _ignore_base_url else f"{client.base_url}/{base_query}"
     )
+    last_request: float | None = None
     while url:
+        if min_interval > 0 and last_request is not None:
+            time.sleep(max(0.0, min_interval - (time.monotonic() - last_request)))
+        last_request = time.monotonic()
         payload = _get_api_page(client, url, headers).json()
         yield from payload["data"]
         next_url: Any = payload

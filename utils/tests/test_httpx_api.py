@@ -103,3 +103,37 @@ def test_get_all_from_api_query_does_not_retry_client_errors():
         list(httpx_api.get_all_from_api_query(FakeClient(get), "api/1/users/?page=1"))
 
     assert calls == 1
+
+
+def test_get_all_from_api_query_throttles_between_pages(monkeypatch):
+    first_url = f"{FakeClient.base_url}/api/1/objects/?page_size=100"
+    second_url = f"{FakeClient.base_url}/api/1/objects/?page=2"
+    pages = {
+        first_url: {"data": [{"id": "1"}], "next_page": second_url},
+        second_url: {"data": [{"id": "2"}], "next_page": None},
+    }
+
+    def get(url, headers=None):
+        request = httpx.Request("GET", url, headers=headers)
+        return _response(request, json=pages[str(request.url)])
+
+    slept = []
+    fake_clock = {"now": 0.0}
+
+    def fake_monotonic():
+        return fake_clock["now"]
+
+    def fake_sleep(seconds):
+        slept.append(seconds)
+        fake_clock["now"] += seconds
+
+    monkeypatch.setattr(httpx_api.time, "monotonic", fake_monotonic)
+    monkeypatch.setattr(httpx_api.time, "sleep", fake_sleep)
+    items = list(
+        httpx_api.get_all_from_api_query(
+            FakeClient(get), "api/1/objects/?page_size=100", min_interval=0.5
+        )
+    )
+
+    assert items == [{"id": "1"}, {"id": "2"}]
+    assert slept == [0.5]
