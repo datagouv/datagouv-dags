@@ -188,7 +188,7 @@ async def classify_user(user):
 
 async def get_suspect_users():
     users = local_client.get_all_from_api_query(
-        "api/1/users/",
+        "api/1/users/?page_size=100",
         mask="data{id,about,metrics}",
     )
     tasks = [asyncio.create_task(classify_user(k)) for k in users]
@@ -304,7 +304,7 @@ def process_potential_spam():
         print("   - Starting with", obj)
         for word in SPAM_WORDS:
             data = local_client.get_all_from_api_query(
-                f"api/1/{obj}/?q={word}",
+                f"api/1/{obj}/?q={word}&page_size=100",
                 mask="data{badges,organization,owner,id,name,title,metrics,created_at,since}",
             )
             for d in data:
