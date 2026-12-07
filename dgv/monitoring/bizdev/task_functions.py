@@ -19,6 +19,7 @@ from datagouvfr_data_pipelines.utils.datagouv import (
 )
 from datagouvfr_data_pipelines.utils.filesystem import File
 from datagouvfr_data_pipelines.utils.grist import GRIST_UI_URL, GristTable
+from datagouvfr_data_pipelines.utils.httpx_api import get_all_from_api_query
 from datagouvfr_data_pipelines.utils.retry import RequestRetry
 from datagouvfr_data_pipelines.utils.s3 import S3Client
 from datagouvfr_data_pipelines.utils.tchap import send_message
@@ -187,7 +188,8 @@ async def classify_user(user):
 
 
 async def get_suspect_users():
-    users = local_client.get_all_from_api_query(
+    users = get_all_from_api_query(
+        local_client,
         "api/1/users/?page_size=100",
         mask="data{id,about,metrics}",
     )
@@ -303,7 +305,8 @@ def process_potential_spam():
     for obj in search_types:
         print("   - Starting with", obj)
         for word in SPAM_WORDS:
-            data = local_client.get_all_from_api_query(
+            data = get_all_from_api_query(
+                local_client,
                 f"api/1/{obj}/?q={word}&page_size=100",
                 mask="data{badges,organization,owner,id,name,title,metrics,created_at,since}",
             )
