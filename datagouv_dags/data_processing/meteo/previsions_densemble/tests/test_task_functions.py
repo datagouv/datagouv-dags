@@ -16,8 +16,10 @@ Covers datagouv/datagouv-dags#754:
   be anchored to the *newest* run (``max``).
 """
 
+import json
 import logging
 from datetime import datetime
+from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 from datagouv_dags.data_processing.meteo.previsions_densemble import (
@@ -95,6 +97,69 @@ def _run_remove_old_occurrences(dry_run: bool = False, sftp_filenames=SFTP_FILEN
         call.args[0].split("/")[-1] for call in sftp_client.delete_file.call_args_list
     }
     return deleted
+
+
+def _run_get_files_list_on_sftp(
+    pack: str,
+    grid: str,
+    sftp_filenames: list[str],
+    tmp_folder: str,
+) -> dict | None:
+    """Run get_files_list_on_sftp with a mocked SFTP and return the manifest content.
+
+    The manifest content is None if no manifest was written (i.e. nothing to process).
+    """
+    sftp_client = MagicMock()
+    sftp_client.list_files_in_directory.return_value = list(sftp_filenames)
+    ti = MagicMock()
+    with (
+        patch.object(task_functions, "create_client", return_value=sftp_client),
+        patch.object(task_functions, "TMP_FOLDER", tmp_folder),
+    ):
+        task_functions.get_files_list_on_sftp(pack=pack, grid=grid, ti=ti)
+    manifests = list(Path(tmp_folder).glob("*.json"))
+    if not manifests:
+        return None
+    assert len(manifests) == 1
+    with manifests[0].open() as f:
+        return json.load(f)
+
+
+def test_get_files_list_ignores_untracked_pack(tmp_path, caplog):
+    """Files from a pack/grid not in the config are skipped with a warning.
+
+    Typically a pack/grid newly pushed by MF into the shared SFTP directory: it must
+    not make the run fail.
+    """
+    files = [
+        "arome_pecaledonie_202612080600_mb0_ncaled0025_00:00.grib",
+        "arome_pecaledonie_202612080600_mb0_ncaled0025_03:00.grib",
+        "arome_polyn0025_202612080600_mb0_polyn0025_00:00.grib",
+    ]
+    with caplog.at_level(logging.WARNING):
+        manifest = _run_get_files_list_on_sftp(
+            "arome", "ncaled0025", files, str(tmp_path)
+        )
+    assert manifest is not None
+    assert len(manifest) == 2
+    assert all("polyn0025" not in f for f in manifest)
+    assert "untracked pack: arome_polyn0025" in caplog.text
+
+
+def test_get_files_list_skips_when_only_untracked_files(tmp_path, caplog):
+    """An SFTP directory holding only untracked packs must not crash the run.
+
+    It should simply result in an empty manifest.
+    """
+    with caplog.at_level(logging.WARNING):
+        manifest = _run_get_files_list_on_sftp(
+            "arome",
+            "ncaled0025",
+            ["arome_polyn0025_202612080600_mb0_polyn0025_00:00.grib"],
+            str(tmp_path),
+        )
+    assert manifest is None
+    assert "untracked pack: arome_polyn0025" in caplog.text
 
 
 def test_sftp_files_older_than_threshold_are_deleted():

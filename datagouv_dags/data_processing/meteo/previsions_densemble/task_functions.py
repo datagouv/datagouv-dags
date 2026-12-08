@@ -81,9 +81,12 @@ def get_files_list_on_sftp(pack: str, grid: str, **context):
                 infos["pack"] not in CONFIG
                 or infos["grid"] not in CONFIG[infos["pack"]]
             ):
-                raise ValueError(
-                    f"Got an unexpected pack: {infos['pack']}_{infos['grid']}"
+                # MF pushes packs/grids we don't track into the shared SFTP
+                # directory; they must not make this run fail
+                logging.warning(
+                    f"> ignoring {f} (untracked pack: {infos['pack']}_{infos['grid']})"
                 )
+                continue
             if infos["pack"] == pack and infos["grid"] == grid:
                 to_process.update({f: infos})
                 nb += 1
