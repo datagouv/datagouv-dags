@@ -1,0 +1,56 @@
+from datetime import datetime, timedelta
+
+from airflow.providers.standard.operators.python import ShortCircuitOperator
+from airflow.sdk import DAG
+
+from datagouv_dags.dgv.monitoring.hvd.task_functions import (
+    DAG_NAME,
+    TMP_FOLDER,
+    build_df_for_grist,
+    get_hvd,
+    notification,
+    publish_grist,
+    send_to_s3,
+    update_grist,
+)
+from datagouv_dags.utils.tasks import clean_up_folder
+from datagouv_dags.utils.utils import check_if_monday
+
+default_args = {
+    "retries": 5,
+    "retry_delay": timedelta(minutes=5),
+}
+
+with DAG(
+    dag_id=DAG_NAME,
+    schedule="0 6 * * *",
+    start_date=datetime(2024, 6, 1),
+    dagrun_timeout=timedelta(minutes=60),
+    tags=["hvd", "datagouv"],
+    default_args=default_args,
+    catchup=False,
+):
+    clean_up_recreate = clean_up_folder(TMP_FOLDER, recreate=True)
+
+    # Recap HVD
+    (
+        clean_up_recreate
+        >> ShortCircuitOperator(
+            task_id="check_if_monday",
+            python_callable=check_if_monday,
+        )
+        >> get_hvd()
+        >> send_to_s3()
+        >> notification()
+    )
+
+    # Grist
+    (
+        clean_up_recreate
+        >> build_df_for_grist()
+        >> ShortCircuitOperator(
+            task_id="update_grist",
+            python_callable=update_grist,
+        )
+        >> publish_grist()
+    )

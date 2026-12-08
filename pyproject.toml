@@ -88,13 +88,13 @@ dev = [
 [tool.mypy]
 python_version = "3.12"
 explicit_package_bases = true
-# The repository root is the datagouv_dags package: mypy is invoked
-# on the package by name (`-p datagouv_dags`), and the package
-# parent must be on the search path for internal `from datagouv_dags...`
-# imports to resolve. $MYPY_CONFIG_FILE_DIR is expanded by mypy relative to this
-# configuration file (pyproject.toml, so relative to the repo root); these paths
-# therefore work no matter where mypy is invoked from.
-mypy_path = "$MYPY_CONFIG_FILE_DIR/.."
+# The datagouv_dags package is a subdirectory of the repository root: mypy is
+# invoked on the package by name (`-p datagouv_dags`), and the repo root must be
+# on the search path for internal `from datagouv_dags...` imports to resolve.
+# $MYPY_CONFIG_FILE_DIR is expanded by mypy relative to this configuration file
+# (pyproject.toml, so relative to the repo root); these paths therefore work no
+# matter where mypy is invoked from.
+mypy_path = "$MYPY_CONFIG_FILE_DIR"
 # Keep the cache inside the repo. This is safe as long as the checkout lives on
 # local disk (which is the case in CI: CircleCI runs on a fresh container).
 # ($MYPY_CONFIG_FILE_DIR below is a mypy-defined placeholder expanded to this
@@ -129,13 +129,13 @@ ignore_missing_imports = true
 # an item of incompatible dtype) fails the run in CI and locally instead of
 # being silently logged.
 addopts = "--import-mode=importlib -W error"
-# The repository is the datagouv_dags namespace package: its parent
-# must be importable for `from datagouv_dags... import ...`.
-pythonpath = [".."]
+# The datagouv_dags package lives in a subdirectory of the repository root:
+# the repo root must be importable for `from datagouv_dags... import ...`.
+pythonpath = ["."]
 # Only these directories are collected by a bare `pytest`. Add any new test
 # directory here (e.g. schema/ if tests are added under schema/), otherwise it
 # will be silently ignored.
-testpaths = ["data_processing", "dgv", "utils", "meta"]
+testpaths = ["datagouv_dags/data_processing", "datagouv_dags/dgv", "datagouv_dags/utils", "datagouv_dags/meta"]
 
 # Ruff configuration — the single source of truth for linting rules.
 # It is read both by the pre-commit hook (`ruff-check`) and by the CLI

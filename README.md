@@ -80,9 +80,11 @@ uv run pytest -v
 ```
 
 `pyproject.toml` (section `[tool.pytest.ini_options]`) declares the test
-folders (`data_processing`, `dgv`, `utils`, `meta`) and the `pythonpath`
-needed for absolute imports. The root `conftest.py` provides the shared stubs
-(Airflow, external clients) to all suites.
+folders (`datagouv_dags/data_processing`, `datagouv_dags/dgv`,
+`datagouv_dags/utils`, `datagouv_dags/meta`) and the `pythonpath` (the
+repository root) needed for absolute imports. The `conftest.py` inside the
+`datagouv_dags/` package provides the shared stubs (Airflow, external clients)
+to all suites.
 
 ## Contributing
 

@@ -8,6 +8,7 @@ publication" badge to the Tchap message.
 """
 
 import requests
+
 from datagouv_dags.dgv.monitoring.activites.task_functions import (
     format_schema_resource_message,
     parse_resource_if_schema,
