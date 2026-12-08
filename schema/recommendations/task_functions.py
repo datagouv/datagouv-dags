@@ -5,8 +5,8 @@ import jsonschema
 import requests
 import yaml
 from airflow.sdk import task
-from datagouvfr_data_pipelines.config import AIRFLOW_DAG_TMP
-from datagouvfr_data_pipelines.utils.datagouv import local_client
+from datagouv_dags.config import AIRFLOW_DAG_TMP
+from datagouv_dags.utils.datagouv import local_client
 
 TMP_FOLDER = f"{AIRFLOW_DAG_TMP}schema_recommendations/"
 DATA_GOUV_API = "https://www.data.gouv.fr/api/1/"

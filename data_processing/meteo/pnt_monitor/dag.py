@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta
 
 from airflow.sdk import DAG
-from datagouvfr_data_pipelines.data_processing.meteo.pnt_monitor.task_functions import (
+from datagouv_dags.data_processing.meteo.pnt_monitor.task_functions import (
     consolidate_logs,
     dump_and_send_tree,
     notification,

@@ -1,5 +1,5 @@
 [project]
-name = "datagouvfr-data-pipelines"
+name = "datagouv-dags"
 # Informational only: this repo is not built nor published
 # (`[tool.uv] package = false`), releases are tag-based and driven by
 # `tag-version.sh` (see README "Releasing"). This field is never bumped: it has
@@ -88,9 +88,9 @@ dev = [
 [tool.mypy]
 python_version = "3.12"
 explicit_package_bases = true
-# The repository root is the datagouvfr_data_pipelines package: mypy is invoked
-# on the package by name (`-p datagouvfr_data_pipelines`), and the package
-# parent must be on the search path for internal `from datagouvfr_data_pipelines...`
+# The repository root is the datagouv_dags package: mypy is invoked
+# on the package by name (`-p datagouv_dags`), and the package
+# parent must be on the search path for internal `from datagouv_dags...`
 # imports to resolve. $MYPY_CONFIG_FILE_DIR is expanded by mypy relative to this
 # configuration file (pyproject.toml, so relative to the repo root); these paths
 # therefore work no matter where mypy is invoked from.
@@ -129,8 +129,8 @@ ignore_missing_imports = true
 # an item of incompatible dtype) fails the run in CI and locally instead of
 # being silently logged.
 addopts = "--import-mode=importlib -W error"
-# The repository is the datagouvfr_data_pipelines namespace package: its parent
-# must be importable for `from datagouvfr_data_pipelines... import ...`.
+# The repository is the datagouv_dags namespace package: its parent
+# must be importable for `from datagouv_dags... import ...`.
 pythonpath = [".."]
 # Only these directories are collected by a bare `pytest`. Add any new test
 # directory here (e.g. schema/ if tests are added under schema/), otherwise it

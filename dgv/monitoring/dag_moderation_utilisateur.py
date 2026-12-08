@@ -2,15 +2,15 @@ from datetime import datetime, timedelta
 
 from airflow.providers.standard.operators.python import ShortCircuitOperator
 from airflow.sdk import DAG, task
-from datagouvfr_data_pipelines.config import (
+from datagouv_dags.config import (
     SECRET_MAIL_DATAGOUV_BOT_PASSWORD,
     SECRET_MAIL_DATAGOUV_BOT_RECIPIENTS_PROD,
     SECRET_MAIL_DATAGOUV_BOT_USER,
     TCHAP_ROOM_MODERATION_NOUVEAUTES,
 )
-from datagouvfr_data_pipelines.utils.datagouv import get_last_items
-from datagouvfr_data_pipelines.utils.mails import send_mail_datagouv
-from datagouvfr_data_pipelines.utils.tchap import send_message
+from datagouv_dags.utils.datagouv import get_last_items
+from datagouv_dags.utils.mails import send_mail_datagouv
+from datagouv_dags.utils.tchap import send_message
 
 TIME_PERIOD = {"hours": 1}
 NB_USERS_THRESHOLD = 25

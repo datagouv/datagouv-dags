@@ -8,7 +8,7 @@ publication" badge to the Tchap message.
 """
 
 import requests
-from datagouvfr_data_pipelines.dgv.monitoring.activites.task_functions import (
+from datagouv_dags.dgv.monitoring.activites.task_functions import (
     format_schema_resource_message,
     parse_resource_if_schema,
     parse_schema_catalog,
@@ -111,7 +111,7 @@ def test_parse_resource_if_schema_sends_structured_badge(monkeypatch):
     monkeypatch.setattr(requests, "get", _valid_get)
     messages = []
     monkeypatch.setattr(
-        "datagouvfr_data_pipelines.dgv.monitoring.activites.task_functions.send_message",
+        "datagouv_dags.dgv.monitoring.activites.task_functions.send_message",
         lambda text, room: messages.append(text),
     )
     assert parse_resource_if_schema(
@@ -127,7 +127,7 @@ def test_parse_resource_if_schema_no_badge_for_new_dataset(monkeypatch):
     monkeypatch.setattr(requests, "get", _valid_get)
     messages = []
     monkeypatch.setattr(
-        "datagouvfr_data_pipelines.dgv.monitoring.activites.task_functions.send_message",
+        "datagouv_dags.dgv.monitoring.activites.task_functions.send_message",
         lambda text, room: messages.append(text),
     )
     assert parse_resource_if_schema(

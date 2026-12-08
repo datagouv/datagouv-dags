@@ -2,12 +2,12 @@ from datetime import datetime, timedelta
 
 from airflow.providers.standard.operators.bash import BashOperator
 from airflow.sdk import DAG
-from datagouvfr_data_pipelines.config import AIRFLOW_ENV
-from datagouvfr_data_pipelines.schema.recommendations.task_functions import (
+from datagouv_dags.config import AIRFLOW_ENV
+from datagouv_dags.schema.recommendations.task_functions import (
     TMP_FOLDER,
     create_and_export_recommendations,
 )
-from datagouvfr_data_pipelines.utils.tasks import clean_up_folder
+from datagouv_dags.utils.tasks import clean_up_folder
 
 GIT_REPO = (
     "git@github.com:" if AIRFLOW_ENV == "prod" else "https://github.com/"

@@ -2,7 +2,7 @@ import time
 from typing import Any, Iterator, Protocol
 
 import httpx
-from datagouvfr_data_pipelines.utils.retry import retry_on
+from datagouv_dags.utils.retry import retry_on
 
 _RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
 

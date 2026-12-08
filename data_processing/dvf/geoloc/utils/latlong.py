@@ -7,7 +7,7 @@ import pandas as pd
 import pyarrow as pa
 import pyarrow.compute as pc
 import pyarrow.parquet as pq
-from datagouvfr_data_pipelines.utils.s3 import S3Client
+from datagouv_dags.utils.s3 import S3Client
 
 
 class S3RangeFile(io.RawIOBase):

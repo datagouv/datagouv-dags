@@ -7,13 +7,13 @@ from time import sleep
 
 import numpy as np
 import pandas as pd
-from datagouvfr_data_pipelines.data_processing.dvf.geoloc.utils.dvf_version import (
+from datagouv_dags.data_processing.dvf.geoloc.utils.dvf_version import (
     DvfVersion,
 )
-from datagouvfr_data_pipelines.data_processing.dvf.geoloc.utils.latlong import (
+from datagouv_dags.data_processing.dvf.geoloc.utils.latlong import (
     enrich_parcelles_with_coord,
 )
-from datagouvfr_data_pipelines.utils.s3 import S3Client
+from datagouv_dags.utils.s3 import S3Client
 
 LOTS = ["1er", "2eme", "3eme", "4eme", "5eme"]
 

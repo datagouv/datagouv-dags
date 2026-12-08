@@ -9,11 +9,11 @@ executors:
 jobs:
   lint:
     executor: uv
-    # mypy is invoked by name (datagouvfr_data_pipelines) from the pre-commit
+    # mypy is invoked by name (datagouv_dags) from the pre-commit
     # hook; its parent is on the search path via
     # `mypy_path = $MYPY_CONFIG_FILE_DIR/..` (see [tool.mypy] in pyproject.toml).
     # The checkout must keep the package directory name and live under that parent.
-    working_directory: ~/dags/datagouvfr_data_pipelines
+    working_directory: ~/dags/datagouv_dags
     steps:
       - checkout
       - run:
@@ -30,9 +30,9 @@ jobs:
     executor: uv
     # pyproject.toml ([tool.pytest.ini_options].pythonpath) adds the parent
     # directory ("..") to sys.path so tests can use absolute imports
-    # (datagouvfr_data_pipelines...). The checkout must keep the package
+    # (datagouv_dags...). The checkout must keep the package
     # directory name and live under that parent.
-    working_directory: ~/dags/datagouvfr_data_pipelines
+    working_directory: ~/dags/datagouv_dags
     steps:
       - checkout
       - run:
@@ -43,10 +43,10 @@ jobs:
 
   dag-imports:
     executor: uv
-    # DAGs use absolute imports (datagouvfr_data_pipelines...), so the checkout
+    # DAGs use absolute imports (datagouv_dags...), so the checkout
     # must keep the package directory name and its parent must be on PYTHONPATH,
     # like in production where the repo is mounted under the DAGs folder.
-    working_directory: ~/dags/datagouvfr_data_pipelines
+    working_directory: ~/dags/datagouv_dags
     steps:
       - checkout
       - run:

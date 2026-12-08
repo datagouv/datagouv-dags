@@ -7,11 +7,11 @@ resources, parsing file names into versions, and sorting.
 """
 
 import pytest
-from datagouvfr_data_pipelines.data_processing.dvf.geoloc.utils.delivery import (
+from datagouv_dags.data_processing.dvf.geoloc.utils.delivery import (
     AprilDelivery,
     OctoberDelivery,
 )
-from datagouvfr_data_pipelines.data_processing.dvf.geoloc.utils.dvf_resource import (
+from datagouv_dags.data_processing.dvf.geoloc.utils.dvf_resource import (
     get_dvf_resources,
 )
 

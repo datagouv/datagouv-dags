@@ -2,7 +2,7 @@
 
 import numpy as np
 import shapely
-from datagouvfr_data_pipelines.data_processing.dvf.geoloc.utils.cadastre_index import (
+from datagouv_dags.data_processing.dvf.geoloc.utils.cadastre_index import (
     ParcellesIndex,
 )
 

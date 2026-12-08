@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pandas as pd
 from airflow.sdk import task
-from datagouvfr_data_pipelines.schema.utils.consolidation import (
+from datagouv_dags.schema.utils.consolidation import (
     append_stats_list,
     build_reference_table,
     consolidate_data,

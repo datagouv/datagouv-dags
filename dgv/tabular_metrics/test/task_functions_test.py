@@ -1,5 +1,5 @@
 import pytest
-from datagouvfr_data_pipelines.dgv.tabular_metrics.task_functions import (
+from datagouv_dags.dgv.tabular_metrics.task_functions import (
     extract_infos,
     process_line,
 )

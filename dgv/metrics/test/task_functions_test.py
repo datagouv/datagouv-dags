@@ -1,7 +1,7 @@
 def test_extract_log_info():
     """Test if the function return output is as expected."""
-    from datagouvfr_data_pipelines.dgv.metrics.config import MetricsConfig
-    from datagouvfr_data_pipelines.dgv.metrics.task_functions import extract_log_info
+    from datagouv_dags.dgv.metrics.config import MetricsConfig
+    from datagouv_dags.dgv.metrics.task_functions import extract_log_info
 
     config = MetricsConfig()
 
@@ -28,8 +28,8 @@ def test_parse_logs(tmp_path):
     """Test if the function output file respects the expected parsing logic."""
     import os
 
-    from datagouvfr_data_pipelines.dgv.metrics.config import MetricsConfig
-    from datagouvfr_data_pipelines.dgv.metrics.task_functions import parse_logs
+    from datagouv_dags.dgv.metrics.config import MetricsConfig
+    from datagouv_dags.dgv.metrics.task_functions import parse_logs
 
     config = MetricsConfig()
     test_path = os.path.join(os.path.dirname(__file__), "test_")
@@ -62,8 +62,8 @@ def test_aggregate_metrics(tmp_path):
     import os
 
     import pandas as pd
-    from datagouvfr_data_pipelines.dgv.metrics.config import MetricsConfig
-    from datagouvfr_data_pipelines.dgv.metrics.task_functions import aggregate_metrics
+    from datagouv_dags.dgv.metrics.config import MetricsConfig
+    from datagouv_dags.dgv.metrics.task_functions import aggregate_metrics
 
     config = MetricsConfig()
     test_path = os.path.join(os.path.dirname(__file__), "test_")
@@ -103,7 +103,7 @@ def test_aggregate_metrics(tmp_path):
 
 def test_require_string():
     """Test that require_string validates values are strings."""
-    from datagouvfr_data_pipelines.dgv.metrics.task_functions import require_string
+    from datagouv_dags.dgv.metrics.task_functions import require_string
 
     assert require_string("abc", "value") == "abc"
     assert require_string("", "value") == ""
@@ -112,7 +112,7 @@ def test_require_string():
 def test_require_string_raises_on_non_string():
     import pandas as pd
     import pytest
-    from datagouvfr_data_pipelines.dgv.metrics.task_functions import require_string
+    from datagouv_dags.dgv.metrics.task_functions import require_string
 
     for value in [None, 42, pd.NA, ["a", "b"]]:
         with pytest.raises(ValueError, match="value is not a string"):
@@ -123,7 +123,7 @@ def test_require_string_raises_on_non_string():
 
 def test_get_catalog_id_mapping():
     import pandas as pd
-    from datagouvfr_data_pipelines.dgv.metrics.task_functions import (
+    from datagouv_dags.dgv.metrics.task_functions import (
         get_catalog_id_mapping,
     )
 
@@ -202,11 +202,9 @@ def test_get_catalog_id_mapping():
 def test_get_matomo_outlinks():
     from unittest.mock import patch
 
-    from datagouvfr_data_pipelines.dgv.metrics.task_functions import get_matomo_outlinks
+    from datagouv_dags.dgv.metrics.task_functions import get_matomo_outlinks
 
-    with patch(
-        "datagouvfr_data_pipelines.dgv.metrics.task_functions.requests.post"
-    ) as post:
+    with patch("datagouv_dags.dgv.metrics.task_functions.requests.post") as post:
         post.return_value.json.return_value = [
             {"label": "https://www.deces-en-france.fr", "nb_hits": 42},
             {"label": "https://example.com", "nb_hits": 7},

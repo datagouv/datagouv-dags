@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 import pyarrow.parquet as pq
 import shapely
-from datagouvfr_data_pipelines.data_processing.dvf.geoloc.utils.dvf_version import (
+from datagouv_dags.data_processing.dvf.geoloc.utils.dvf_version import (
     DvfVersion,
 )
 from pyproj import Transformer

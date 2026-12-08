@@ -2,7 +2,7 @@ from datetime import datetime, timedelta
 
 from airflow.providers.standard.operators.python import ShortCircuitOperator
 from airflow.sdk import DAG
-from datagouvfr_data_pipelines.dgv.monitoring.hvd.task_functions import (
+from datagouv_dags.dgv.monitoring.hvd.task_functions import (
     DAG_NAME,
     TMP_FOLDER,
     build_df_for_grist,
@@ -12,8 +12,8 @@ from datagouvfr_data_pipelines.dgv.monitoring.hvd.task_functions import (
     send_to_s3,
     update_grist,
 )
-from datagouvfr_data_pipelines.utils.tasks import clean_up_folder
-from datagouvfr_data_pipelines.utils.utils import check_if_monday
+from datagouv_dags.utils.tasks import clean_up_folder
+from datagouv_dags.utils.utils import check_if_monday
 
 default_args = {
     "retries": 5,

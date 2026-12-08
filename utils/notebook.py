@@ -4,8 +4,8 @@ import os
 import nbformat
 import papermill as pm
 from airflow.sdk import task
-from datagouvfr_data_pipelines.utils.filesystem import File
-from datagouvfr_data_pipelines.utils.s3 import S3Client
+from datagouv_dags.utils.filesystem import File
+from datagouv_dags.utils.s3 import S3Client
 from nbconvert import HTMLExporter
 
 

@@ -1,6 +1,6 @@
 """Unit tests for utils.s3 S3Client (real module, mocked boto3 paginator).
 
-The conftest stubs ``datagouvfr_data_pipelines.utils.s3`` so that DAG modules
+The conftest stubs ``datagouv_dags.utils.s3`` so that DAG modules
 stay importable without credentials. Here we import the *real* module to test
 the paginator logic, then restore the stub so the rest of the test suite is
 unaffected.
@@ -15,7 +15,7 @@ from unittest.mock import MagicMock
 import pytest
 from urllib3.response import HTTPResponse
 
-S3_MODULE = "datagouvfr_data_pipelines.utils.s3"
+S3_MODULE = "datagouv_dags.utils.s3"
 
 
 def _load_real_s3():

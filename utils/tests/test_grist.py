@@ -1,6 +1,6 @@
 import pytest
 import requests
-from datagouvfr_data_pipelines.utils.grist import handle_grist_error
+from datagouv_dags.utils.grist import handle_grist_error
 
 
 def _response(status_code: int, text: str, content_type: str | None = None):

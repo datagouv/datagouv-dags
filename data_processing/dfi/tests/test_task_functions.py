@@ -26,15 +26,15 @@ def _import_task_functions(monkeypatch):
     a temp dir holding a copy.
     """
     tmp = tempfile.mkdtemp()
-    dest = os.path.join(tmp, "datagouvfr_data_pipelines", "data_processing", "dfi")
+    dest = os.path.join(tmp, "datagouv_dags", "data_processing", "dfi")
     os.makedirs(dest, exist_ok=True)
     shutil.copy(CONFIG_JSON, os.path.join(dest, "config.json"))
 
-    import datagouvfr_data_pipelines.config as cfg
+    import datagouv_dags.config as cfg
 
     monkeypatch.setattr(cfg, "AIRFLOW_DAG_HOME", tmp + "/")
 
-    module_name = "datagouvfr_data_pipelines.data_processing.dfi.task_functions"
+    module_name = "datagouv_dags.data_processing.dfi.task_functions"
     if module_name in sys.modules:
         del sys.modules[module_name]
     return importlib.import_module(module_name)

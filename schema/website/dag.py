@@ -2,11 +2,11 @@ from datetime import datetime, timedelta
 
 from airflow.providers.standard.operators.bash import BashOperator
 from airflow.sdk import DAG
-from datagouvfr_data_pipelines.config import (
+from datagouv_dags.config import (
     AIRFLOW_DAG_TMP,
     AIRFLOW_ENV,
 )
-from datagouvfr_data_pipelines.schema.website.task_functions import (
+from datagouv_dags.schema.website.task_functions import (
     check_and_save_schemas,
     final_clean_up,
     get_issues_and_labels,

@@ -10,7 +10,7 @@ stats), not on renames.
 from pathlib import Path
 
 import pytest
-from datagouvfr_data_pipelines.dgv.monitoring.dashboard import preview_stats as ps
+from datagouv_dags.dgv.monitoring.dashboard import preview_stats as ps
 
 FIXTURES = Path(__file__).parent / "fixtures"
 RESOURCE_EXPORT = FIXTURES / "export_resource.csv"

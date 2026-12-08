@@ -5,15 +5,15 @@ import requests
 from airflow.sdk import task
 
 # import tweepy
-from datagouvfr_data_pipelines.config import (
+from datagouv_dags.config import (
     # TWITTER_CONSUMER_KEY,
     # TWITTER_CONSUMER_KEY_SECRET,
     # TWITTER_ACCESS_TOKEN,
     # TWITTER_SECRET_TOKEN,
     TCHAP_ROOM_MODERATION_NOUVEAUTES,
 )
-from datagouvfr_data_pipelines.utils.datagouv import create_post
-from datagouvfr_data_pipelines.utils.tchap import send_message
+from datagouv_dags.utils.datagouv import create_post
+from datagouv_dags.utils.tchap import send_message
 from dateutil.relativedelta import relativedelta
 
 DATAGOUV_URL = "https://www.data.gouv.fr"

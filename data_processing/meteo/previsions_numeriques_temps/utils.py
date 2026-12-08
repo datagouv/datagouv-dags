@@ -6,8 +6,8 @@ import time
 
 import requests
 from airflow.sdk import Variable
-from datagouvfr_data_pipelines.config import METEO_PNT_APPLICATION_ID
-from datagouvfr_data_pipelines.utils.retry import simple_connection_retry
+from datagouv_dags.config import METEO_PNT_APPLICATION_ID
+from datagouv_dags.utils.retry import simple_connection_retry
 
 
 class MeteoClient(object):

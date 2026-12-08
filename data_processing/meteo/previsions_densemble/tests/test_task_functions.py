@@ -5,7 +5,7 @@ run (00:00..48:00) together for a (pack, grid, date); they share the same date
 and are kept or deleted as a whole. A run is deleted when it is older than
 ``TIME_DEPTH_TO_KEEP`` relative to the newest run of that grid.
 
-Covers datagouv/datagouvfr_data_pipelines#754:
+Covers datagouv/datagouv-dags#754:
 
 * SFTP: the cleanup compared the full filename datetime string
   (``%Y%m%d%H%M``, 12 chars) against a date-only string (``%Y%m%d``, 8 chars)
@@ -20,10 +20,10 @@ import logging
 from datetime import datetime
 from unittest.mock import MagicMock, patch
 
-from datagouvfr_data_pipelines.data_processing.meteo.previsions_densemble import (
+from datagouv_dags.data_processing.meteo.previsions_densemble import (
     task_functions,
 )
-from datagouvfr_data_pipelines.data_processing.meteo.previsions_densemble.task_functions import (
+from datagouv_dags.data_processing.meteo.previsions_densemble.task_functions import (
     TIME_DEPTH_TO_KEEP,
 )
 

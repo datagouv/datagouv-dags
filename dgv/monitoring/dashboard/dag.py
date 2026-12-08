@@ -1,12 +1,12 @@
 from datetime import datetime, timedelta
 
 from airflow.sdk import DAG, task
-from datagouvfr_data_pipelines.dgv.monitoring.dashboard.preview_stats import (
+from datagouv_dags.dgv.monitoring.dashboard.preview_stats import (
     download_exports,
     get_preview_stats,
     upload_preview_stats,
 )
-from datagouvfr_data_pipelines.dgv.monitoring.dashboard.task_functions import (
+from datagouv_dags.dgv.monitoring.dashboard.task_functions import (
     DAG_NAME,
     TMP_FOLDER,
     gather_and_upload,
@@ -17,8 +17,8 @@ from datagouvfr_data_pipelines.dgv.monitoring.dashboard.task_functions import (
     get_support_tickets,
     get_visits,
 )
-from datagouvfr_data_pipelines.utils.tasks import clean_up_folder
-from datagouvfr_data_pipelines.utils.tchap import send_message
+from datagouv_dags.utils.tasks import clean_up_folder
+from datagouv_dags.utils.tchap import send_message
 
 one_year_ago = datetime.today() - timedelta(days=365)
 groups = [

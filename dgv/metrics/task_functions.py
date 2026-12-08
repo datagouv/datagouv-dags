@@ -4,9 +4,9 @@ from typing import Any
 
 import pandas as pd
 import requests
-from datagouvfr_data_pipelines.dgv.metrics.config import DataGouvLog, MetricsConfig
-from datagouvfr_data_pipelines.utils.filesystem import save_list_of_dict_to_csv
-from datagouvfr_data_pipelines.utils.retry import simple_connection_retry
+from datagouv_dags.dgv.metrics.config import DataGouvLog, MetricsConfig
+from datagouv_dags.utils.filesystem import save_list_of_dict_to_csv
+from datagouv_dags.utils.retry import simple_connection_retry
 
 
 def require_string(value: Any, context: str) -> str:

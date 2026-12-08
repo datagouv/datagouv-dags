@@ -5,17 +5,17 @@ from datetime import date
 
 from airflow.providers.standard.operators.bash import BashOperator
 from airflow.sdk import task
-from datagouvfr_data_pipelines.config import (
+from datagouv_dags.config import (
     AIRFLOW_DAG_TMP,
     S3_BUCKET_DATA_PIPELINE_OPEN,
 )
-from datagouvfr_data_pipelines.data_processing.carburants.scripts import (
+from datagouv_dags.data_processing.carburants.scripts import (
     generate_kpis,
     generate_kpis_rupture,
     reformat_prix,
 )
-from datagouvfr_data_pipelines.utils.filesystem import File
-from datagouvfr_data_pipelines.utils.s3 import S3Client
+from datagouv_dags.utils.filesystem import File
+from datagouv_dags.utils.s3 import S3Client
 
 TMP_FOLDER = f"{AIRFLOW_DAG_TMP}carburants/"
 

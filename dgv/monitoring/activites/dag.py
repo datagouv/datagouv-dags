@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta
 
 from airflow.sdk import DAG
-from datagouvfr_data_pipelines.dgv.monitoring.activites.task_functions import (
+from datagouv_dags.dgv.monitoring.activites.task_functions import (
     DAG_NAME,
     TIME_PERIOD,
     alert_if_awaiting_spam_comments,

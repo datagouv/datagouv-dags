@@ -11,7 +11,7 @@ import logging
 import pandas as pd
 import pytest
 import requests
-from datagouvfr_data_pipelines.dgv.monitoring.hvd.task_functions import (
+from datagouv_dags.dgv.monitoring.hvd.task_functions import (
     DatagouvApiUnreachable,
     fetch_contact_point,
     fetch_removed_dataset_info,

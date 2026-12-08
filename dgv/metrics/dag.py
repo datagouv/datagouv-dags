@@ -3,7 +3,7 @@ from datetime import datetime, timedelta
 from airflow.providers.standard.operators.python import ShortCircuitOperator
 from airflow.providers.standard.operators.trigger_dagrun import TriggerDagRunOperator
 from airflow.sdk import DAG
-from datagouvfr_data_pipelines.dgv.metrics.task import (
+from datagouv_dags.dgv.metrics.task import (
     TMP_FOLDER,
     aggregate_log,
     copy_logs_to_processed_folder,
@@ -20,7 +20,7 @@ from datagouvfr_data_pipelines.dgv.metrics.task import (
     save_metrics_to_postgres,
     visit_postgres_duplication_safety,
 )
-from datagouvfr_data_pipelines.utils.tasks import clean_up_folder
+from datagouv_dags.utils.tasks import clean_up_folder
 
 default_args = {
     "retries": 2,

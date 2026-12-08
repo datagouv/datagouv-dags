@@ -20,17 +20,17 @@ import requests
 import yaml
 from airflow.sdk import task
 from datagouv import Dataset
-from datagouvfr_data_pipelines.config import S3_BUCKET_DATA_PIPELINE_OPEN
-from datagouvfr_data_pipelines.utils.datagouv import (
+from datagouv_dags.config import S3_BUCKET_DATA_PIPELINE_OPEN
+from datagouv_dags.utils.datagouv import (
     ORGA_REFERENCE,
     VALIDATA_BASE_URL,
     local_client,
 )
-from datagouvfr_data_pipelines.utils.filesystem import File
-from datagouvfr_data_pipelines.utils.format import human_size
-from datagouvfr_data_pipelines.utils.retry import simple_connection_retry
-from datagouvfr_data_pipelines.utils.s3 import S3Client
-from datagouvfr_data_pipelines.utils.tchap import send_message
+from datagouv_dags.utils.filesystem import File
+from datagouv_dags.utils.format import human_size
+from datagouv_dags.utils.retry import simple_connection_retry
+from datagouv_dags.utils.s3 import S3Client
+from datagouv_dags.utils.tchap import send_message
 from tqdm import tqdm
 
 pd.set_option("display.max_columns", None)

@@ -6,23 +6,23 @@ from pathlib import Path
 
 import requests
 from airflow.sdk import task
-from datagouvfr_data_pipelines.config import (
+from datagouv_dags.config import (
     AIRFLOW_DAG_TMP,
     AIRFLOW_ENV,
     DATAGOUV_SECRET_API_KEY,
     DEMO_DATAGOUV_SECRET_API_KEY,
     S3_BUCKET_PNT,
 )
-from datagouvfr_data_pipelines.data_processing.meteo.previsions_numeriques_temps.config import (
+from datagouv_dags.data_processing.meteo.previsions_numeriques_temps.config import (
     MAX_LAST_BATCHES,
     PACKAGES,
 )
-from datagouvfr_data_pipelines.data_processing.meteo.previsions_numeriques_temps.utils import (
+from datagouv_dags.data_processing.meteo.previsions_numeriques_temps.utils import (
     MeteoClient,
 )
-from datagouvfr_data_pipelines.utils.datagouv import local_client
-from datagouvfr_data_pipelines.utils.retry import simple_connection_retry
-from datagouvfr_data_pipelines.utils.s3 import S3Client, S3ClientKwargs
+from datagouv_dags.utils.datagouv import local_client
+from datagouv_dags.utils.retry import simple_connection_retry
+from datagouv_dags.utils.s3 import S3Client, S3ClientKwargs
 
 # if you want to roll back to dev mode
 # AIRFLOW_ENV = "dev"
@@ -34,7 +34,7 @@ s3_client_kwargs: S3ClientKwargs = {
 }
 TMP_FOLDER = f"{AIRFLOW_DAG_TMP}meteo_pnt/"
 LOG_PATH = f"{TMP_FOLDER}logs/"
-ROOT_FOLDER = "datagouvfr_data_pipelines/data_processing/"
+ROOT_FOLDER = "datagouv_dags/data_processing/"
 TIME_DEPTH_TO_KEEP = timedelta(hours=24)
 s3_folder = "pnt" if AIRFLOW_ENV == "prod" else "dev"
 
@@ -187,7 +187,7 @@ def construct_all_possible_files(model: str, pack: str, grid: str, **kwargs) -> 
     return True
 
 
-# to restore the file structure test, code is here: https://github.com/datagouv/datagouvfr_data_pipelines/blob/ec30e343ced4be8442c141a5473a349c3de331d5/data_processing/meteo/previsions_numeriques_temps/task_functions.py#L197
+# to restore the file structure test, code is here: https://github.com/datagouv/datagouv-dags/blob/ec30e343ced4be8442c141a5473a349c3de331d5/data_processing/meteo/previsions_numeriques_temps/task_functions.py#L197
 # def test_file_structure(filepath: str) -> bool:
 #     # open and check that grib file is properly structured
 #     try:

@@ -2,7 +2,7 @@ import logging
 import re
 
 import requests
-from datagouvfr_data_pipelines.config import (
+from datagouv_dags.config import (
     AIRFLOW_ENV,
     TCHAP_BASE_URL,
     TCHAP_BOT_TOKEN,

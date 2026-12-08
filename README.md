@@ -97,7 +97,7 @@ Once this is done, formatting, linting (including import sorting) and type check
 If the repository is **on a network mount** (e.g. SSHFS, NFS), mypy may randomly fail at startup (sigsegv / `INTERNAL ERROR`) because of its cache: by default it is written inside the repository (`$MYPY_CONFIG_FILE_DIR/.mypy_cache`), which works on a local disk but not on a network mount. The fix is to move this cache to the local disk with the `MYPY_CACHE_DIR` environment variable, which mypy supports natively and which takes precedence over `cache_dir` in the `[tool.mypy]` section of `pyproject.toml`:
 
 ```shell
-export MYPY_CACHE_DIR=/var/tmp/mypy-cache-datagouvfr-data-pipelines
+export MYPY_CACHE_DIR=/var/tmp/mypy-cache-datagouv-dags
 ```
 
 Simply add this line to your shell profile (`.zshrc`, `.bashrc`, …) to make it permanent.
@@ -106,7 +106,7 @@ Simply add this line to your shell profile (`.zshrc`, `.bashrc`, …) to make it
 On the first `commit` after installation, pre-commit should run:
 
 <pre><code>
-(.venv) ➜  datagouvfr_data_pipelines git:(add-doc-for-pre-commit) ✗ gcmsg "docs: add sentence on installing pre-commit"
+(.venv) ➜  datagouv-dags git:(add-doc-for-pre-commit) ✗ gcmsg "docs: add sentence on installing pre-commit"
 [INFO] Initializing environment for https://github.com/pre-commit/pre-commit-hooks.
 [INFO] Initializing environment for https://github.com/astral-sh/ruff-pre-commit.
 [INFO] Installing environment for https://github.com/pre-commit/pre-commit-hooks.
@@ -172,6 +172,6 @@ simply consists in tagging and publishing the release notes above.
 
 ## CI
 
-CI runs on [Circle CI](https://app.circleci.com/projects/github/datagouv/datagouvfr_data_pipelines), see [.circleci/config.yml](./.circleci/config.yml). There are no GitHub Actions. The `lint` job replays the local pre-commit hooks, the `test` job runs the whole suite with `pytest`, and the `dag-imports` job checks that the DAGs import correctly.
+CI runs on [Circle CI](https://app.circleci.com/projects/github/datagouv/datagouv-dags), see [.circleci/config.yml](./.circleci/config.yml). There are no GitHub Actions. The `lint` job replays the local pre-commit hooks, the `test` job runs the whole suite with `pytest`, and the `dag-imports` job checks that the DAGs import correctly.
 
 On the GitHub repository, GitGuardian also runs to prevent token leaks.

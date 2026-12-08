@@ -3,7 +3,7 @@ from typing import Any
 
 import httpx
 import pytest
-from datagouvfr_data_pipelines.utils import datagouv_pagination
+from datagouv_dags.utils import datagouv_pagination
 from tenacity import stop_after_attempt, wait_none
 
 

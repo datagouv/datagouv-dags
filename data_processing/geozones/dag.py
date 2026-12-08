@@ -1,13 +1,13 @@
 from datetime import datetime, timedelta
 
 from airflow.sdk import DAG
-from datagouvfr_data_pipelines.data_processing.geozones.task_functions import (
+from datagouv_dags.data_processing.geozones.task_functions import (
     TMP_FOLDER,
     download_and_process_geozones,
     notification,
     post_geozones,
 )
-from datagouvfr_data_pipelines.utils.tasks import clean_up_folder
+from datagouv_dags.utils.tasks import clean_up_folder
 
 with DAG(
     dag_id="data_processing_geozones",

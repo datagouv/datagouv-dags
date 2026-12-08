@@ -4,14 +4,14 @@ from datetime import datetime, timedelta
 from airflow.providers.standard.operators.python import ShortCircuitOperator
 from airflow.sdk import DAG
 from airflow.sdk.bases.operator import chain
-from datagouvfr_data_pipelines.config import (
+from datagouv_dags.config import (
     AIRFLOW_DAG_HOME,
     AIRFLOW_ENV,
     DATAGOUV_SECRET_API_KEY,
     DEMO_DATAGOUV_SECRET_API_KEY,
     S3_BUCKET_DATA_PIPELINE_OPEN,
 )
-from datagouvfr_data_pipelines.dgv.monitoring.digest.task_functions import (
+from datagouv_dags.dgv.monitoring.digest.task_functions import (
     DAG_FOLDER,
     DAG_NAME,
     S3_PATH,
@@ -20,9 +20,9 @@ from datagouvfr_data_pipelines.dgv.monitoring.digest.task_functions import (
     publish_period,
     send_email_report_period,
 )
-from datagouvfr_data_pipelines.utils.notebook import execute_and_upload_notebook
-from datagouvfr_data_pipelines.utils.tasks import clean_up_folder
-from datagouvfr_data_pipelines.utils.utils import (
+from datagouv_dags.utils.notebook import execute_and_upload_notebook
+from datagouv_dags.utils.tasks import clean_up_folder
+from datagouv_dags.utils.utils import (
     check_if_first_day_of_month,
     check_if_first_day_of_year,
     check_if_monday,

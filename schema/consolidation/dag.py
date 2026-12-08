@@ -3,13 +3,13 @@ from pathlib import Path
 
 from airflow.providers.standard.operators.bash import BashOperator
 from airflow.sdk import DAG
-from datagouvfr_data_pipelines.config import (
+from datagouv_dags.config import (
     AIRFLOW_DAG_TMP,
     AIRFLOW_ENV,
     S3_BUCKET_DATA_PIPELINE_OPEN,
     TCHAP_ROOM_DATAENG,
 )
-from datagouvfr_data_pipelines.schema.consolidation.task_functions import (
+from datagouv_dags.schema.consolidation.task_functions import (
     consolidate_resources,
     create_consolidation_reports,
     create_detailed_reports,
@@ -21,11 +21,11 @@ from datagouvfr_data_pipelines.schema.consolidation.task_functions import (
     update_resources,
     upload_consolidated_data,
 )
-from datagouvfr_data_pipelines.schema.utils.consolidation import (
+from datagouv_dags.schema.utils.consolidation import (
     notification_synthese,
     upload_s3,
 )
-from datagouvfr_data_pipelines.utils.tasks import clean_up_folder
+from datagouv_dags.utils.tasks import clean_up_folder
 
 TMP_FOLDER = Path(f"{AIRFLOW_DAG_TMP}schema_consolidation/")
 TMP_CONFIG_FILE = TMP_FOLDER / "schema.data.gouv.fr/config_consolidation.yml"

@@ -2,7 +2,7 @@ from datetime import datetime, timedelta
 
 from airflow.providers.standard.operators.python import ShortCircuitOperator
 from airflow.sdk import DAG
-from datagouvfr_data_pipelines.data_processing.sante.controle_sanitaire_eau.task_functions import (
+from datagouv_dags.data_processing.sante.controle_sanitaire_eau.task_functions import (
     TMP_FOLDER,
     check_if_modif,
     config,
@@ -11,12 +11,12 @@ from datagouvfr_data_pipelines.data_processing.sante.controle_sanitaire_eau.task
     publish_on_datagouv,
     send_to_s3,
 )
-from datagouvfr_data_pipelines.utils.tasks import (
+from datagouv_dags.utils.tasks import (
     clean_up_folder,
     force_rebuild_params,
 )
 
-DAG_FOLDER = "datagouvfr_data_pipelines/data_processing/"
+DAG_FOLDER = "datagouv_dags/data_processing/"
 
 default_args = {
     "retries": 5,

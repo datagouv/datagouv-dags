@@ -2,10 +2,10 @@ import logging
 from dataclasses import dataclass
 
 from datagouv import Resource
-from datagouvfr_data_pipelines.data_processing.dvf.geoloc.utils.delivery import (
+from datagouv_dags.data_processing.dvf.geoloc.utils.delivery import (
     Delivery,
 )
-from datagouvfr_data_pipelines.data_processing.dvf.geoloc.utils.dvf_version import (
+from datagouv_dags.data_processing.dvf.geoloc.utils.dvf_version import (
     DvfVersion,
 )
 

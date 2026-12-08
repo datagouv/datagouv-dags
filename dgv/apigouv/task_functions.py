@@ -6,8 +6,8 @@ import frontmatter
 import pandas as pd
 import requests
 from airflow.sdk import Variable, task
-from datagouvfr_data_pipelines.config import AIRFLOW_DAG_TMP
-from datagouvfr_data_pipelines.utils.tchap import send_message
+from datagouv_dags.config import AIRFLOW_DAG_TMP
+from datagouv_dags.utils.tchap import send_message
 
 TMP_FOLDER = f"{AIRFLOW_DAG_TMP}migration_apigouv"
 GRIST_TOKEN = Variable.get("GRIST_APIGOUV_TOKEN", "metric")

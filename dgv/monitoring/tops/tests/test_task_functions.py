@@ -7,8 +7,8 @@
 
 from datetime import datetime
 
-from datagouvfr_data_pipelines.dgv.monitoring.tops import task_functions as tf
-from datagouvfr_data_pipelines.dgv.monitoring.tops.task_functions import get_stats
+from datagouv_dags.dgv.monitoring.tops import task_functions as tf
+from datagouv_dags.dgv.monitoring.tops.task_functions import get_stats
 from pandas import DatetimeIndex
 
 

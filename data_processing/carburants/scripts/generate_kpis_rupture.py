@@ -1,8 +1,8 @@
 import pandas as pd
-from datagouvfr_data_pipelines.config import (
+from datagouv_dags.config import (
     AIRFLOW_DAG_HOME,
 )
-from datagouvfr_data_pipelines.data_processing.carburants.scripts.utils import (
+from datagouv_dags.data_processing.carburants.scripts.utils import (
     LIST_FUELS,
     create_todays_df,
 )
@@ -161,7 +161,7 @@ def generate_kpis_rupture(path):
     print("Getting stats")
     stats_mef_dep = get_stats_df(mef_dep)
     deps = pd.read_csv(
-        f"{AIRFLOW_DAG_HOME}datagouvfr_data_pipelines/data_processing/carburants/utils/deps_regs.csv",
+        f"{AIRFLOW_DAG_HOME}datagouv_dags/data_processing/carburants/utils/deps_regs.csv",
         dtype=str,
     )
     stats_mef_reg = pd.merge(stats_mef_dep, deps, on="dep", how="left")

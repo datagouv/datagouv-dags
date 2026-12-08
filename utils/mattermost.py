@@ -1,5 +1,5 @@
 # import requests
-# from datagouvfr_data_pipelines.config import (
+# from datagouv_dags.config import (
 #     AIRFLOW_ENV,
 # MATTERMOST_DATAGOUV_DATAENG,
 # MATTERMOST_DATAGOUV_DATAENG_TEST,

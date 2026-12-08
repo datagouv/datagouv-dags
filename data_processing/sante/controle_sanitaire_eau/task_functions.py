@@ -5,22 +5,22 @@ from zipfile import ZipFile
 
 import pandas as pd
 from airflow.sdk import task
-from datagouvfr_data_pipelines.config import (
+from datagouv_dags.config import (
     AIRFLOW_DAG_TMP,
     S3_BUCKET_DATA_PIPELINE_OPEN,
 )
-from datagouvfr_data_pipelines.utils.conversions import (
+from datagouv_dags.utils.conversions import (
     csv_to_csvgz,
 )
-from datagouvfr_data_pipelines.utils.datagouv import local_client
-from datagouvfr_data_pipelines.utils.download import download_files
-from datagouvfr_data_pipelines.utils.filesystem import File
-from datagouvfr_data_pipelines.utils.retry import RequestRetry
-from datagouvfr_data_pipelines.utils.s3 import S3Client
-from datagouvfr_data_pipelines.utils.tasks import force_rebuild_requested
-from datagouvfr_data_pipelines.utils.tchap import send_message
+from datagouv_dags.utils.datagouv import local_client
+from datagouv_dags.utils.download import download_files
+from datagouv_dags.utils.filesystem import File
+from datagouv_dags.utils.retry import RequestRetry
+from datagouv_dags.utils.s3 import S3Client
+from datagouv_dags.utils.tasks import force_rebuild_requested
+from datagouv_dags.utils.tchap import send_message
 
-DAG_FOLDER = "datagouvfr_data_pipelines/data_processing/"
+DAG_FOLDER = "datagouv_dags/data_processing/"
 TMP_FOLDER = f"{AIRFLOW_DAG_TMP}controle_sanitaire_eau/"
 CHUNK_SIZE = 100_000
 dataset_id = "6a19b9c37d14bf8843ad1596"
