@@ -4,19 +4,19 @@ import logging
 import pandas as pd
 import requests
 from airflow.sdk import task
-from datagouvfr_data_pipelines.config import (
+from datagouv_dags.config import (
     AIRFLOW_DAG_TMP,
     AIRFLOW_ENV,
     S3_BUCKET_DATA_PIPELINE_OPEN,
 )
-from datagouvfr_data_pipelines.utils.datagouv import (
+from datagouv_dags.utils.datagouv import (
     DATAGOUV_SECRET_API_KEY,
     local_client,
 )
-from datagouvfr_data_pipelines.utils.filesystem import File
-from datagouvfr_data_pipelines.utils.grist import GristTable
-from datagouvfr_data_pipelines.utils.s3 import S3Client
-from datagouvfr_data_pipelines.utils.tchap import send_message
+from datagouv_dags.utils.filesystem import File
+from datagouv_dags.utils.grist import GristTable
+from datagouv_dags.utils.s3 import S3Client
+from datagouv_dags.utils.tchap import send_message
 
 TMP_FOLDER = f"{AIRFLOW_DAG_TMP}culture/data/"
 

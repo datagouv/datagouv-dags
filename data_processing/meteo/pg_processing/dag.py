@@ -8,7 +8,7 @@ from airflow.sdk.bases.operator import chain
 
 # from airflow.operators.dummy import DummyOperator
 # from airflow.sensors.external_task import ExternalTaskSensor
-from datagouvfr_data_pipelines.data_processing.meteo.pg_processing.task_functions import (
+from datagouv_dags.data_processing.meteo.pg_processing.task_functions import (
     TMP_FOLDER,
     create_tables_if_not_exists,
     download_data,
@@ -16,7 +16,7 @@ from datagouvfr_data_pipelines.data_processing.meteo.pg_processing.task_function
     notification,
     retrieve_latest_processed_date,
 )
-from datagouvfr_data_pipelines.utils.tasks import clean_up_folder
+from datagouv_dags.utils.tasks import clean_up_folder
 
 default_args = {
     "retries": 2,

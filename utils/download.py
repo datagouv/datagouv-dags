@@ -9,8 +9,8 @@ import aiohttp
 
 if TYPE_CHECKING:
     # to avoid circular imports
-    from datagouvfr_data_pipelines.utils.filesystem import File
-from datagouvfr_data_pipelines.utils.retry import simple_connection_retry
+    from datagouv_dags.utils.filesystem import File
+from datagouv_dags.utils.retry import simple_connection_retry
 
 
 @simple_connection_retry

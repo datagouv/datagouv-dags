@@ -3,7 +3,7 @@ from datetime import datetime, timedelta
 from airflow.providers.standard.operators.python import ShortCircuitOperator
 from airflow.sdk import DAG, Param
 from airflow.sdk.definitions.param import ParamsDict
-from datagouvfr_data_pipelines.data_processing.dvf.geoloc.task_functions import (
+from datagouv_dags.data_processing.dvf.geoloc.task_functions import (
     TMP_FOLDER,
     build_full_file,
     check_if_modif,
@@ -15,7 +15,7 @@ from datagouvfr_data_pipelines.data_processing.dvf.geoloc.task_functions import 
     publish_concat,
     publish_yearly,
 )
-from datagouvfr_data_pipelines.utils.tasks import clean_up_folder
+from datagouv_dags.utils.tasks import clean_up_folder
 
 with DAG(
     dag_id="data_processing_dvf_geoloc",

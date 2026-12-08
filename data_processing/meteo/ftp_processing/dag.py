@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta
 
 from airflow.sdk import DAG
-from datagouvfr_data_pipelines.data_processing.meteo.ftp_processing.task_functions import (
+from datagouv_dags.data_processing.meteo.ftp_processing.task_functions import (
     TMP_FOLDER,
     delete_replaced_s3_files,
     get_and_upload_file_diff_ftp_s3,
@@ -14,7 +14,7 @@ from datagouvfr_data_pipelines.data_processing.meteo.ftp_processing.task_functio
     update_temporal_coverages,
     upload_new_files,
 )
-from datagouvfr_data_pipelines.utils.tasks import clean_up_folder
+from datagouv_dags.utils.tasks import clean_up_folder
 
 default_args = {
     "retries": 5,

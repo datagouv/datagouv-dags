@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta
 
 from airflow.sdk import DAG
-from datagouvfr_data_pipelines.dgv.impact.task_functions import (
+from datagouv_dags.dgv.impact.task_functions import (
     TMP_FOLDER,
     calculate_quality_score,
     calculate_time_for_legitimate_answer,
@@ -12,7 +12,7 @@ from datagouvfr_data_pipelines.dgv.impact.task_functions import (
     publish_datagouv,
     send_stats_to_s3,
 )
-from datagouvfr_data_pipelines.utils.tasks import clean_up_folder
+from datagouv_dags.utils.tasks import clean_up_folder
 
 DAG_FOLDER = "datagouvfr_data_pipelines/dgv/impact/"
 DAG_NAME = "dgv_impact"

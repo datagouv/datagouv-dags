@@ -3,7 +3,7 @@ import logging
 
 import psycopg2
 from airflow.sdk.bases.hook import BaseHook
-from datagouvfr_data_pipelines.utils.filesystem import File
+from datagouv_dags.utils.filesystem import File
 from psycopg2 import sql
 
 

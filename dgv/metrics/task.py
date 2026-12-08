@@ -7,23 +7,23 @@ from datetime import date, datetime, timedelta
 import pandas as pd
 from airflow.sdk import task
 from airflow.task.trigger_rule import TriggerRule
-from datagouvfr_data_pipelines.config import (
+from datagouv_dags.config import (
     AIRFLOW_DAG_TMP,
     AIRFLOW_ENV,
     S3_BUCKET_INFRA,
 )
-from datagouvfr_data_pipelines.dgv.metrics.config import MetricsConfig
-from datagouvfr_data_pipelines.dgv.metrics.task_functions import (
+from datagouv_dags.dgv.metrics.config import MetricsConfig
+from datagouv_dags.dgv.metrics.task_functions import (
     aggregate_metrics,
     get_matomo_outlinks,
     parse_logs,
     sum_outlinks_by_orga,
 )
-from datagouvfr_data_pipelines.utils.download import download_files
-from datagouvfr_data_pipelines.utils.filesystem import File, remove_files_from_directory
-from datagouvfr_data_pipelines.utils.postgres import PostgresClient
-from datagouvfr_data_pipelines.utils.s3 import S3Client, S3ClientKwargs
-from datagouvfr_data_pipelines.utils.utils import get_unique_list
+from datagouv_dags.utils.download import download_files
+from datagouv_dags.utils.filesystem import File, remove_files_from_directory
+from datagouv_dags.utils.postgres import PostgresClient
+from datagouv_dags.utils.s3 import S3Client, S3ClientKwargs
+from datagouv_dags.utils.utils import get_unique_list
 from dateutil.relativedelta import relativedelta
 from tqdm import tqdm
 

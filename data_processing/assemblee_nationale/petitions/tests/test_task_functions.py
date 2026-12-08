@@ -11,8 +11,7 @@ def _import_task_functions(monkeypatch):
     The tests exercise the parsing code exactly as it runs in the DAG.
     """
     module_name = (
-        "datagouvfr_data_pipelines.data_processing.assemblee_nationale.petitions"
-        ".task_functions"
+        "datagouv_dags.data_processing.assemblee_nationale.petitions.task_functions"
     )
     if module_name in sys.modules:
         del sys.modules[module_name]

@@ -2,7 +2,7 @@ import logging
 from typing import Any
 
 import requests
-from datagouvfr_data_pipelines.config import (
+from datagouv_dags.config import (
     CRISP_PLUGIN_ID,
     CRISP_PLUGIN_TOKEN,
     CRISP_USER_ID,

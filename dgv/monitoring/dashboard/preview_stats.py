@@ -7,10 +7,10 @@ from urllib.parse import urlparse
 
 import pandas as pd
 from airflow.sdk import task
-from datagouvfr_data_pipelines.config import AIRFLOW_DAG_TMP
-from datagouvfr_data_pipelines.dgv.monitoring.dashboard.task_functions import DAG_NAME
-from datagouvfr_data_pipelines.utils.filesystem import File
-from datagouvfr_data_pipelines.utils.s3 import S3Client
+from datagouv_dags.config import AIRFLOW_DAG_TMP
+from datagouv_dags.dgv.monitoring.dashboard.task_functions import DAG_NAME
+from datagouv_dags.utils.filesystem import File
+from datagouv_dags.utils.s3 import S3Client
 
 TMP_FOLDER = f"{AIRFLOW_DAG_TMP}{DAG_NAME}/preview_stats/"
 s3_destination_folder = "dashboard/"
@@ -423,7 +423,7 @@ def build_resource_info_table(row):
 @task()
 def download_exports() -> None:
     """Download the resources catalog export file."""
-    from datagouvfr_data_pipelines.utils.download import download_files
+    from datagouv_dags.utils.download import download_files
 
     download_files(
         [

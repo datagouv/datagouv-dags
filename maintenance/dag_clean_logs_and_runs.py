@@ -5,12 +5,12 @@ from datetime import datetime, timedelta, timezone
 
 from airflow.sdk import DAG, task
 from airflow_client.client.api import dag_run_api
-from datagouvfr_data_pipelines.config import (
+from datagouv_dags.config import (
     AIRFLOW_DAG_HOME,
     AIRFLOW_ENV,
 )
-from datagouvfr_data_pipelines.utils.airflow import AirflowAPI
-from datagouvfr_data_pipelines.utils.tchap import send_message
+from datagouv_dags.utils.airflow import AirflowAPI
+from datagouv_dags.utils.tchap import send_message
 
 CONN_NAME = "HTTP_WORKFLOWS_INFRA_DATA_GOUV_FR"
 nb_days_to_keep = 60

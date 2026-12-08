@@ -6,23 +6,23 @@ from pathlib import Path
 
 import requests
 from airflow.sdk import task
-from datagouvfr_data_pipelines.config import (
+from datagouv_dags.config import (
     AIRFLOW_DAG_TMP,
     AIRFLOW_ENV,
     DATAGOUV_SECRET_API_KEY,
     DEMO_DATAGOUV_SECRET_API_KEY,
     S3_BUCKET_PNT,
 )
-from datagouvfr_data_pipelines.data_processing.meteo.previsions_numeriques_temps.config import (
+from datagouv_dags.data_processing.meteo.previsions_numeriques_temps.config import (
     MAX_LAST_BATCHES,
     PACKAGES,
 )
-from datagouvfr_data_pipelines.data_processing.meteo.previsions_numeriques_temps.utils import (
+from datagouv_dags.data_processing.meteo.previsions_numeriques_temps.utils import (
     MeteoClient,
 )
-from datagouvfr_data_pipelines.utils.datagouv import local_client
-from datagouvfr_data_pipelines.utils.retry import simple_connection_retry
-from datagouvfr_data_pipelines.utils.s3 import S3Client, S3ClientKwargs
+from datagouv_dags.utils.datagouv import local_client
+from datagouv_dags.utils.retry import simple_connection_retry
+from datagouv_dags.utils.s3 import S3Client, S3ClientKwargs
 
 # if you want to roll back to dev mode
 # AIRFLOW_ENV = "dev"

@@ -1,8 +1,8 @@
 import pandas as pd
-from datagouvfr_data_pipelines.config import (
+from datagouv_dags.config import (
     AIRFLOW_DAG_HOME,
 )
-from datagouvfr_data_pipelines.data_processing.carburants.scripts.utils import (
+from datagouv_dags.data_processing.carburants.scripts.utils import (
     LIST_FUELS,
     create_todays_df,
 )

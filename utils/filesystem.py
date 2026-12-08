@@ -4,7 +4,7 @@ import hashlib
 import os
 from typing import Any
 
-from datagouvfr_data_pipelines.utils.download import download_files
+from datagouv_dags.utils.download import download_files
 
 
 class File:

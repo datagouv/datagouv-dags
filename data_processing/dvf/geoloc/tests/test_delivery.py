@@ -4,12 +4,12 @@ from datetime import date
 from typing import Literal
 
 import pytest
-from datagouvfr_data_pipelines.data_processing.dvf.geoloc.utils.delivery import (
+from datagouv_dags.data_processing.dvf.geoloc.utils.delivery import (
     AprilDelivery,
     Delivery,
     OctoberDelivery,
 )
-from datagouvfr_data_pipelines.data_processing.dvf.geoloc.utils.dvf_version import (
+from datagouv_dags.data_processing.dvf.geoloc.utils.dvf_version import (
     DvfVersion,
 )
 

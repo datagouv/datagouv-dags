@@ -1,7 +1,7 @@
 import json
 
 from airflow.sdk import task
-from datagouvfr_data_pipelines.config import (
+from datagouv_dags.config import (
     AIRFLOW_DAG_TMP,
     S3_BUCKET_DATA_PIPELINE_OPEN,
     SECRET_MAIL_DATAGOUV_BOT_PASSWORD,
@@ -10,9 +10,9 @@ from datagouvfr_data_pipelines.config import (
     TCHAP_ROOM_ACTIVITES,
     TCHAP_ROOM_MODERATION_NOUVEAUTES,
 )
-from datagouvfr_data_pipelines.utils.mails import send_mail_datagouv
-from datagouvfr_data_pipelines.utils.s3 import S3Client
-from datagouvfr_data_pipelines.utils.tchap import send_message
+from datagouv_dags.utils.mails import send_mail_datagouv
+from datagouv_dags.utils.s3 import S3Client
+from datagouv_dags.utils.tchap import send_message
 
 DAG_FOLDER = "datagouvfr_data_pipelines/dgv/monitoring/digest/"
 DAG_NAME = "dgv_digests"

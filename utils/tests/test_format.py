@@ -1,4 +1,4 @@
-from datagouvfr_data_pipelines.utils.format import human_size
+from datagouv_dags.utils.format import human_size
 
 
 def test_human_size_bytes():

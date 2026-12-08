@@ -1,12 +1,12 @@
 from datetime import datetime, timedelta
 
 from airflow.sdk import DAG
-from datagouvfr_data_pipelines.dgv.tabular_metrics.task_functions import (
+from datagouv_dags.dgv.tabular_metrics.task_functions import (
     TMP_FOLDER,
     create_tabular_metrics_tables,
     process_logs,
 )
-from datagouvfr_data_pipelines.utils.tasks import clean_up_folder
+from datagouv_dags.utils.tasks import clean_up_folder
 
 default_args = {
     "retries": 2,

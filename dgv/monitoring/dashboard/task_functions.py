@@ -10,21 +10,21 @@ import numpy as np
 import pandas as pd
 import requests
 from airflow.sdk import task
-from datagouvfr_data_pipelines.config import (
+from datagouv_dags.config import (
     AIRFLOW_DAG_TMP,
     S3_BUCKET_DATA_PIPELINE_OPEN,
 )
-from datagouvfr_data_pipelines.utils.crisp import (
+from datagouv_dags.utils.crisp import (
     get_all_conversations,
     get_all_spam_conversations,
 )
-from datagouvfr_data_pipelines.utils.datagouv import (
+from datagouv_dags.utils.datagouv import (
     DATAGOUV_MATOMO_ID,
     local_client,
 )
-from datagouvfr_data_pipelines.utils.filesystem import File
-from datagouvfr_data_pipelines.utils.s3 import S3Client, S3ClientKwargs
-from datagouvfr_data_pipelines.utils.utils import list_months_between
+from datagouv_dags.utils.filesystem import File
+from datagouv_dags.utils.s3 import S3Client, S3ClientKwargs
+from datagouv_dags.utils.utils import list_months_between
 
 DAG_NAME = "dgv_dashboard"
 TMP_FOLDER = f"{AIRFLOW_DAG_TMP}{DAG_NAME}/"

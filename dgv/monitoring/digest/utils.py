@@ -2,7 +2,7 @@ import re
 from datetime import datetime
 
 import requests
-from datagouvfr_data_pipelines.utils.datagouv import (
+from datagouv_dags.utils.datagouv import (
     check_duplicated_orga,
     get_last_items,
     get_latest_comments,

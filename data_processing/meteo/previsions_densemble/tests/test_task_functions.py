@@ -20,10 +20,10 @@ import logging
 from datetime import datetime
 from unittest.mock import MagicMock, patch
 
-from datagouvfr_data_pipelines.data_processing.meteo.previsions_densemble import (
+from datagouv_dags.data_processing.meteo.previsions_densemble import (
     task_functions,
 )
-from datagouvfr_data_pipelines.data_processing.meteo.previsions_densemble.task_functions import (
+from datagouv_dags.data_processing.meteo.previsions_densemble.task_functions import (
     TIME_DEPTH_TO_KEEP,
 )
 

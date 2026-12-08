@@ -2,15 +2,15 @@
 # from airflow.sdk import DAG
 # from airflow.providers.standard.operators.bash import BashOperator
 
-# from datagouvfr_data_pipelines.dgv.apigouv.task_functions import (
+# from datagouv_dags.dgv.apigouv.task_functions import (
 #     import_api_to_grist,
 #     publish_api_to_datagouv,
 #     publish,
 # )
-# from datagouvfr_data_pipelines.config import (
+# from datagouv_dags.config import (
 #     AIRFLOW_DAG_TMP,
 # )
-# from datagouvfr_data_pipelines.utils.tasks import clean_up_folder
+# from datagouv_dags.utils.tasks import clean_up_folder
 
 # DAG_NAME = "dgv_migration_apigouv"
 # TMP_FOLDER = f"{AIRFLOW_DAG_TMP}migration_apigouv"

@@ -9,7 +9,7 @@ rolling window.
 from datetime import date
 
 import pytest
-from datagouvfr_data_pipelines.data_processing.dvf.geoloc import task_functions
+from datagouv_dags.data_processing.dvf.geoloc import task_functions
 
 OCTOBER_WINDOW = [
     "full-2021-s2.csv.gz",

@@ -2,8 +2,8 @@ from datetime import datetime, timedelta
 
 from airflow.providers.standard.operators.bash import BashOperator
 from airflow.sdk import DAG, TaskGroup
-from datagouvfr_data_pipelines.config import AIRFLOW_DAG_HOME
-from datagouvfr_data_pipelines.data_processing.dvf.explore.task_functions import (
+from datagouv_dags.config import AIRFLOW_DAG_HOME
+from datagouv_dags.data_processing.dvf.explore.task_functions import (
     TMP_FOLDER,
     alter_dvf_table,
     # concat_and_publish_whole,
@@ -31,7 +31,7 @@ from datagouvfr_data_pipelines.data_processing.dvf.explore.task_functions import
     send_distribution_to_s3,
     send_stats_to_s3,
 )
-from datagouvfr_data_pipelines.utils.tasks import clean_up_folder
+from datagouv_dags.utils.tasks import clean_up_folder
 
 DAG_FOLDER = "datagouvfr_data_pipelines/data_processing/"
 start, end = get_year_interval()

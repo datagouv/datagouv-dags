@@ -1,8 +1,8 @@
 from datetime import datetime, timedelta
 
 from airflow.sdk import DAG
-from datagouvfr_data_pipelines.utils.tasks import clean_up_folder
-from datagouvfr_data_pipelines.verticales.culture.task_functions import (
+from datagouv_dags.utils.tasks import clean_up_folder
+from datagouv_dags.verticales.culture.task_functions import (
     TMP_FOLDER,
     gather_stats,
     get_and_send_perimeter_objects,

@@ -2,7 +2,7 @@ from datetime import datetime, timedelta
 
 from airflow.providers.standard.operators.python import ShortCircuitOperator
 from airflow.sdk import DAG
-from datagouvfr_data_pipelines.dgv.monitoring.bizdev.task_functions import (
+from datagouv_dags.dgv.monitoring.bizdev.task_functions import (
     DAG_NAME,
     TMP_FOLDER,
     curation_tasks,
@@ -10,8 +10,8 @@ from datagouvfr_data_pipelines.dgv.monitoring.bizdev.task_functions import (
     notification,
     send_tables_to_s3,
 )
-from datagouvfr_data_pipelines.utils.tasks import clean_up_folder
-from datagouvfr_data_pipelines.utils.utils import (
+from datagouv_dags.utils.tasks import clean_up_folder
+from datagouv_dags.utils.utils import (
     check_if_first_day_of_month,
     check_if_monday,
 )

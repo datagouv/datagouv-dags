@@ -1,14 +1,14 @@
 from datetime import datetime, timedelta
 
 from airflow.sdk import DAG
-from datagouvfr_data_pipelines.data_processing.senat.petitions.task_functions import (
+from datagouv_dags.data_processing.senat.petitions.task_functions import (
     TMP_FOLDER,
     gather_petitions,
     notification,
     publish_on_datagouv,
     send_petitions_to_s3,
 )
-from datagouvfr_data_pipelines.utils.tasks import clean_up_folder
+from datagouv_dags.utils.tasks import clean_up_folder
 
 with DAG(
     dag_id="data_processing_senat_petitions",

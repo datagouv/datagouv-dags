@@ -8,18 +8,18 @@ from pathlib import Path
 
 import requests
 from airflow.sdk import task
-from datagouvfr_data_pipelines.config import (
+from datagouv_dags.config import (
     AIRFLOW_DAG_HOME,
     AIRFLOW_DAG_TMP,
     AIRFLOW_ENV,
     DATAGOUV_SECRET_API_KEY,
     DEMO_DATAGOUV_SECRET_API_KEY,
 )
-from datagouvfr_data_pipelines.utils.datagouv import local_client
-from datagouvfr_data_pipelines.utils.filesystem import File
-from datagouvfr_data_pipelines.utils.format import human_size
-from datagouvfr_data_pipelines.utils.s3 import S3Client, S3ClientKwargs
-from datagouvfr_data_pipelines.utils.sftp import SFTPClient
+from datagouv_dags.utils.datagouv import local_client
+from datagouv_dags.utils.filesystem import File
+from datagouv_dags.utils.format import human_size
+from datagouv_dags.utils.s3 import S3Client, S3ClientKwargs
+from datagouv_dags.utils.sftp import SFTPClient
 
 TMP_FOLDER = f"{AIRFLOW_DAG_TMP}meteo_pe/"
 ROOT_FOLDER = "datagouvfr_data_pipelines/data_processing/"

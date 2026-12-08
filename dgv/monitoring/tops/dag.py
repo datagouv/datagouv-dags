@@ -3,13 +3,13 @@ from datetime import datetime, timedelta
 from airflow.providers.standard.operators.python import ShortCircuitOperator
 from airflow.sdk import DAG
 from airflow.sdk.bases.operator import chain
-from datagouvfr_data_pipelines.dgv.monitoring.tops.task_functions import (
+from datagouv_dags.dgv.monitoring.tops.task_functions import (
     get_top,
     publish_top,
     send_stats_to_s3,
     send_tops_to_s3,
 )
-from datagouvfr_data_pipelines.utils.utils import (
+from datagouv_dags.utils.utils import (
     check_if_first_day_of_month,
     check_if_first_day_of_year,
     check_if_monday,

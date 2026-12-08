@@ -12,29 +12,29 @@ import duckdb
 import requests
 from airflow.sdk import task
 from datagouv import Dataset
-from datagouvfr_data_pipelines.config import (
+from datagouv_dags.config import (
     AIRFLOW_DAG_HOME,
     AIRFLOW_DAG_TMP,
 )
-from datagouvfr_data_pipelines.data_processing.dvf.geoloc.utils.cadastre_index import (
+from datagouv_dags.data_processing.dvf.geoloc.utils.cadastre_index import (
     enrich_with_cadastre,
 )
-from datagouvfr_data_pipelines.data_processing.dvf.geoloc.utils.delivery import (
+from datagouv_dags.data_processing.dvf.geoloc.utils.delivery import (
     Delivery,
 )
-from datagouvfr_data_pipelines.data_processing.dvf.geoloc.utils.dvf_resource import (
+from datagouv_dags.data_processing.dvf.geoloc.utils.dvf_resource import (
     get_dvf_resources,
 )
-from datagouvfr_data_pipelines.data_processing.dvf.geoloc.utils.dvf_version import (
+from datagouv_dags.data_processing.dvf.geoloc.utils.dvf_version import (
     DvfVersion,
 )
-from datagouvfr_data_pipelines.data_processing.dvf.geoloc.utils.yearly_enrich import (
+from datagouv_dags.data_processing.dvf.geoloc.utils.yearly_enrich import (
     enrich_year,
 )
-from datagouvfr_data_pipelines.utils.datagouv import demo_client, local_client
-from datagouvfr_data_pipelines.utils.retry import simple_connection_retry
-from datagouvfr_data_pipelines.utils.s3 import S3Client
-from datagouvfr_data_pipelines.utils.tchap import send_message
+from datagouv_dags.utils.datagouv import demo_client, local_client
+from datagouv_dags.utils.retry import simple_connection_retry
+from datagouv_dags.utils.s3 import S3Client
+from datagouv_dags.utils.tchap import send_message
 
 DAG_FOLDER = AIRFLOW_DAG_HOME + "datagouvfr_data_pipelines/data_processing/"
 TMP_FOLDER = f"{AIRFLOW_DAG_TMP}dvf/"

@@ -3,12 +3,12 @@ from datetime import datetime, timedelta
 import pandas as pd
 import requests
 from airflow.sdk import task
-from datagouvfr_data_pipelines.config import (
+from datagouv_dags.config import (
     SECRET_SENTRY_API_TOKEN,
     SENTRY_BASE_URL,
 )
-from datagouvfr_data_pipelines.utils.datagouv import prod_client
-from datagouvfr_data_pipelines.utils.tchap import send_message
+from datagouv_dags.utils.datagouv import prod_client
+from datagouv_dags.utils.tchap import send_message
 from dateutil.parser import parse
 
 max_csvgz_size = 104857600

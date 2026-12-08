@@ -6,12 +6,12 @@ from time import sleep
 
 import requests
 from airflow.sdk import task
-from datagouvfr_data_pipelines.config import (
+from datagouv_dags.config import (
     TCHAP_ROOM_ACTIVITES,
     TCHAP_ROOM_DATAENG,
     TCHAP_ROOM_MODERATION_NOUVEAUTES,
 )
-from datagouvfr_data_pipelines.utils.datagouv import (
+from datagouv_dags.utils.datagouv import (
     SPAM_WORDS,
     VALIDATA_BASE_URL,
     check_duplicated_orga,
@@ -20,8 +20,8 @@ from datagouvfr_data_pipelines.utils.datagouv import (
     get_latest_comments,
     local_client,
 )
-from datagouvfr_data_pipelines.utils.tchap import send_message
-from datagouvfr_data_pipelines.utils.utils import check_if_monday, time_is_between
+from datagouv_dags.utils.tchap import send_message
+from datagouv_dags.utils.utils import check_if_monday, time_is_between
 from langdetect import LangDetectException, detect
 from unidecode import unidecode
 

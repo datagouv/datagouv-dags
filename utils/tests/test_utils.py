@@ -1,4 +1,4 @@
-from datagouvfr_data_pipelines.utils.utils import get_unique_list
+from datagouv_dags.utils.utils import get_unique_list
 
 
 def test_get_unique_list():

@@ -3,7 +3,7 @@ from io import BytesIO, StringIO
 
 import paramiko
 from airflow.sdk.bases.hook import BaseHook
-from datagouvfr_data_pipelines.utils.retry import (
+from datagouv_dags.utils.retry import (
     _simple_connection_retry,
     simple_connection_retry,
 )

@@ -9,9 +9,9 @@ import boto3
 import requests
 from airflow.sdk.bases.hook import BaseHook
 from botocore.config import Config
-from datagouvfr_data_pipelines.config import AIRFLOW_DAG_TMP, AIRFLOW_ENV
-from datagouvfr_data_pipelines.utils.filesystem import File
-from datagouvfr_data_pipelines.utils.retry import simple_connection_retry
+from datagouv_dags.config import AIRFLOW_DAG_TMP, AIRFLOW_ENV
+from datagouv_dags.utils.filesystem import File
+from datagouv_dags.utils.retry import simple_connection_retry
 from mypy_boto3_s3.service_resource import S3ServiceResource
 from mypy_boto3_s3.type_defs import HeadObjectOutputTypeDef
 

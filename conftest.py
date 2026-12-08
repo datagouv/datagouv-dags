@@ -1,6 +1,6 @@
 """Shared pytest setup for the whole repository.
 
-Tests import DAG code as ``datagouvfr_data_pipelines.<...>``. The pytest
+Tests import DAG code as ``datagouv_dags.<...>``. The pytest
 ``pythonpath`` setting (see ``[tool.pytest.ini_options]`` in ``pyproject.toml``)
 puts the repository parent on ``sys.path``, so the namespace package resolves
 without per-suite hacks.
@@ -47,9 +47,9 @@ _fake_state = type("State", (), {"SUCCESS": "success", "FAILED": "failed"})
 _stub_module("airflow.utils", state=None)
 _stub_module("airflow.utils.state", State=_fake_state)
 
-# --- datagouvfr_data_pipelines.config ---
+# --- datagouv_dags.config ---
 _stub_module(
-    "datagouvfr_data_pipelines.config",
+    "datagouv_dags.config",
     AIRFLOW_DAG_HOME=f"{repo_root.parent}/",
     AIRFLOW_DAG_TMP="/tmp/",
     AIRFLOW_ENV="dev",
@@ -72,22 +72,22 @@ _stub_module("datagouv", Dataset=MagicMock(), Resource=MagicMock)
 
 # --- utils modules with side effects or external dependencies ---
 _stub_module(
-    "datagouvfr_data_pipelines.utils.airflow",
+    "datagouv_dags.utils.airflow",
     AirflowAPI=MagicMock(paginate=staticmethod(lambda *args, **kwargs: [])),
 )
 _stub_module(
-    "datagouvfr_data_pipelines.utils.conversions",
+    "datagouv_dags.utils.conversions",
     csv_to_csvgz=MagicMock(),
     csv_to_geoparquet=MagicMock(),
     csv_to_parquet=MagicMock(),
 )
 _stub_module(
-    "datagouvfr_data_pipelines.utils.crisp",
+    "datagouv_dags.utils.crisp",
     get_all_conversations=MagicMock(),
     get_all_spam_conversations=MagicMock(),
 )
 _stub_module(
-    "datagouvfr_data_pipelines.utils.datagouv",
+    "datagouv_dags.utils.datagouv",
     DATAGOUV_MATOMO_ID="test-matomo-id",
     SPAM_WORDS=[],
     VALIDATA_BASE_URL="https://api.validata.etalab.studio/",
@@ -99,33 +99,33 @@ _stub_module(
     local_client=MagicMock(),
     prod_client=MagicMock(),
 )
-_stub_module("datagouvfr_data_pipelines.utils.postgres", PostgresClient=MagicMock())
+_stub_module("datagouv_dags.utils.postgres", PostgresClient=MagicMock())
 # Keep the lightweight identity passthrough for simple_connection_retry (task
 # modules import it, we do not want real retries with backoff during tests) but
 # expose the real retry builder so that utils.datagouv_pagination can build a
 # genuine tenacity decorator and be exercised by its own test suite.
-_real_retry = importlib.import_module("datagouvfr_data_pipelines.utils.retry")
+_real_retry = importlib.import_module("datagouv_dags.utils.retry")
 _stub_module(
-    "datagouvfr_data_pipelines.utils.retry",
+    "datagouv_dags.utils.retry",
     simple_connection_retry=lambda f: f,
     RequestRetry=MagicMock(),
     _simple_connection_retry=_real_retry._simple_connection_retry,
     retry_on=_real_retry.retry_on,
 )
-_stub_module("datagouvfr_data_pipelines.utils.download", download_files=MagicMock())
+_stub_module("datagouv_dags.utils.download", download_files=MagicMock())
 # Keep the real filesystem helpers (tested by the metrics suite) but avoid
 # instantiating File, which probes the filesystem and calls libmagic.
-_filesystem = importlib.import_module("datagouvfr_data_pipelines.utils.filesystem")
+_filesystem = importlib.import_module("datagouv_dags.utils.filesystem")
 setattr(_filesystem, "File", MagicMock())
 _stub_module(
-    "datagouvfr_data_pipelines.utils.s3",
+    "datagouv_dags.utils.s3",
     S3Client=MagicMock(),
     S3ClientKwargs=dict,
 )
-_stub_module("datagouvfr_data_pipelines.utils.sftp", SFTPClient=MagicMock())
-_stub_module("datagouvfr_data_pipelines.utils.tchap", send_message=MagicMock())
+_stub_module("datagouv_dags.utils.sftp", SFTPClient=MagicMock())
+_stub_module("datagouv_dags.utils.tchap", send_message=MagicMock())
 _stub_module(
-    "datagouvfr_data_pipelines.utils.tasks",
+    "datagouv_dags.utils.tasks",
     # importing utils.tasks drags in airflow, which is not available in the
     # unit-test runtime; short-circuit helpers are faked here instead.
     force_rebuild_requested=lambda dag_run=None, context="": False,
@@ -135,7 +135,7 @@ _stub_module(
 # --- Heavy geoloc helpers, mocked to keep task_functions importable ---
 # cadastre_index is imported for real so its pure helpers stay testable; only the
 # IO entry point task_functions calls is mocked.
-_geoloc_utils = "datagouvfr_data_pipelines.data_processing.dvf.geoloc.utils"
+_geoloc_utils = "datagouv_dags.data_processing.dvf.geoloc.utils"
 _cadastre_index = importlib.import_module(f"{_geoloc_utils}.cadastre_index")
 setattr(_cadastre_index, "enrich_with_cadastre", MagicMock())
 _stub_module(f"{_geoloc_utils}.yearly_enrich", enrich_year=MagicMock())

@@ -5,14 +5,14 @@ from io import StringIO
 import pandas as pd
 import requests
 from airflow.sdk import task
-from datagouvfr_data_pipelines.config import (
+from datagouv_dags.config import (
     AIRFLOW_DAG_TMP,
     AIRFLOW_ENV,
 )
-from datagouvfr_data_pipelines.utils.datagouv import prod_client
-from datagouvfr_data_pipelines.utils.filesystem import File
-from datagouvfr_data_pipelines.utils.s3 import S3Client
-from datagouvfr_data_pipelines.utils.tchap import send_message
+from datagouv_dags.utils.datagouv import prod_client
+from datagouv_dags.utils.filesystem import File
+from datagouv_dags.utils.s3 import S3Client
+from datagouv_dags.utils.tchap import send_message
 
 TMP_FOLDER = f"{AIRFLOW_DAG_TMP}stats_meteo/"
 MATOMO_PARAMS = {

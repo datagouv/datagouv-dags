@@ -2,13 +2,13 @@ import logging
 from datetime import datetime, timedelta
 
 from airflow.sdk import DAG, task
-from datagouvfr_data_pipelines.config import (
+from datagouv_dags.config import (
     AIRFLOW_ENV,
     TCHAP_ROOM_MODERATION_NOUVEAUTES,
 )
-from datagouvfr_data_pipelines.utils.datagouv import datagouv_session, local_client
-from datagouvfr_data_pipelines.utils.grist import GristTable
-from datagouvfr_data_pipelines.utils.tchap import send_message
+from datagouv_dags.utils.datagouv import datagouv_session, local_client
+from datagouv_dags.utils.grist import GristTable
+from datagouv_dags.utils.tchap import send_message
 
 PAD_AWAITING_VALIDATION = "https://pad.incubateur.net/173bEiKKTi2laBNyHwIPlQ"
 doc_id = "6xrGmKARsDFR" if AIRFLOW_ENV == "prod" else "fdg8zhb22dTp"

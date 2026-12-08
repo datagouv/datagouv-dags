@@ -3,8 +3,8 @@
 # from airflow.providers.standard.operators.bash import BashOperator
 # from airflow.providers.standard.operators.python import ShortCircuitOperator
 
-# from datagouvfr_data_pipelines.config import AIRFLOW_DAG_TMP
-# from datagouvfr_data_pipelines.data_processing.elections.miom_mirroring.task_functions import (
+# from datagouv_dags.config import AIRFLOW_DAG_TMP
+# from datagouv_dags.data_processing.elections.miom_mirroring.task_functions import (
 #     TMP_FOLDER,
 #     get_files_updated_miom,
 #     download_local_files,
@@ -16,7 +16,7 @@
 #     publish_results_elections,
 #     create_resultats_files,
 # )
-# from datagouvfr_data_pipelines.utils.tasks import clean_up_folder
+# from datagouv_dags.utils.tasks import clean_up_folder
 
 # DAG_NAME = "data_mirroring_elections"
 # ID_CURRENT_ELECTION = "LG2024"

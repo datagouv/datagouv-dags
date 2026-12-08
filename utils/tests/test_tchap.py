@@ -1,6 +1,6 @@
 """Unit tests for utils.tchap mention rendering.
 
-The conftest stubs ``datagouvfr_data_pipelines.utils.tchap`` so that DAG
+The conftest stubs ``datagouv_dags.utils.tchap`` so that DAG
 notifications remain importable without network access. Here we drop the stub
 and load the *real* module to test the mention helpers.
 """
@@ -13,7 +13,7 @@ import sys
 def _load_real_tchap():
     # The conftest stubs config without the TCHAP_* settings the real module
     # imports; add minimal values so the real tchap module can be imported.
-    config = sys.modules["datagouvfr_data_pipelines.config"]
+    config = sys.modules["datagouv_dags.config"]
     defaults = {
         "TCHAP_BASE_URL": "https://matrix.agent.dinum.tchap.gouv.fr",
         "TCHAP_BOT_TOKEN": "test-token",
@@ -24,9 +24,9 @@ def _load_real_tchap():
     for name, value in defaults.items():
         if not hasattr(config, name):
             setattr(config, name, value)
-    sys.modules.pop("datagouvfr_data_pipelines.utils.tchap", None)
-    module = importlib.import_module("datagouvfr_data_pipelines.utils.tchap")
-    sys.modules["datagouvfr_data_pipelines.utils.tchap"] = module
+    sys.modules.pop("datagouv_dags.utils.tchap", None)
+    module = importlib.import_module("datagouv_dags.utils.tchap")
+    sys.modules["datagouv_dags.utils.tchap"] = module
     return module
 
 

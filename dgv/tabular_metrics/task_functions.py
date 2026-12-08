@@ -7,14 +7,14 @@ from datetime import datetime
 
 import pandas as pd
 from airflow.sdk import task
-from datagouvfr_data_pipelines.config import (
+from datagouv_dags.config import (
     AIRFLOW_DAG_HOME,
     AIRFLOW_DAG_TMP,
     S3_BUCKET_INFRA,
 )
-from datagouvfr_data_pipelines.utils.filesystem import File
-from datagouvfr_data_pipelines.utils.postgres import PostgresClient
-from datagouvfr_data_pipelines.utils.s3 import S3Client, S3ClientKwargs
+from datagouv_dags.utils.filesystem import File
+from datagouv_dags.utils.postgres import PostgresClient
+from datagouv_dags.utils.s3 import S3Client, S3ClientKwargs
 
 DAG_FOLDER = "datagouvfr_data_pipelines/dgv/tabular_metrics/"
 TMP_FOLDER = f"{AIRFLOW_DAG_TMP}tabular_metrics/"

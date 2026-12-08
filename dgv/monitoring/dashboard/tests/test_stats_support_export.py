@@ -23,7 +23,7 @@ with it.
 from unittest.mock import MagicMock
 
 import pandas as pd
-from datagouvfr_data_pipelines.dgv.monitoring.dashboard import task_functions
+from datagouv_dags.dgv.monitoring.dashboard import task_functions
 
 
 def _run_gather_and_upload(tmp_path, monkeypatch):

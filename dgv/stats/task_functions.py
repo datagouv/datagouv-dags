@@ -4,16 +4,16 @@ from datetime import datetime, timedelta
 import pandas as pd
 import requests
 from airflow.sdk import task
-from datagouvfr_data_pipelines.config import (
+from datagouv_dags.config import (
     AIRFLOW_DAG_HOME,
     AIRFLOW_DAG_TMP,
     AIRFLOW_ENV,
 )
-from datagouvfr_data_pipelines.utils.datagouv import (
+from datagouv_dags.utils.datagouv import (
     DATAGOUV_MATOMO_ID,
     local_client,
 )
-from datagouvfr_data_pipelines.utils.filesystem import File
+from datagouv_dags.utils.filesystem import File
 
 TMP_FOLDER = f"{AIRFLOW_DAG_TMP}dgv_stats/"
 DAG_FOLDER = "datagouvfr_data_pipelines/dgv/stats/"

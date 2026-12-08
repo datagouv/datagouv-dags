@@ -1,6 +1,6 @@
 import pytest
 from bs4 import BeautifulSoup
-from datagouvfr_data_pipelines.utils.bs import require_str_attr, require_tag
+from datagouv_dags.utils.bs import require_str_attr, require_tag
 
 
 def _find(html: str, name: str):

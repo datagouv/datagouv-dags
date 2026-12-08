@@ -12,15 +12,15 @@ from typing import Iterable
 
 import requests
 from airflow.sdk import task
-from datagouvfr_data_pipelines.config import (
+from datagouv_dags.config import (
     AIRFLOW_DAG_TMP,
     S3_BUCKET_DATA_PIPELINE_OPEN,
     S3_BUCKET_PNT,
 )
-from datagouvfr_data_pipelines.utils.datagouv import local_client, prod_client
-from datagouvfr_data_pipelines.utils.filesystem import File
-from datagouvfr_data_pipelines.utils.s3 import S3Client, S3ClientKwargs
-from datagouvfr_data_pipelines.utils.tchap import send_message
+from datagouv_dags.utils.datagouv import local_client, prod_client
+from datagouv_dags.utils.filesystem import File
+from datagouv_dags.utils.s3 import S3Client, S3ClientKwargs
+from datagouv_dags.utils.tchap import send_message
 
 too_old_filename = "too_old.json"
 pnt_tree_path = AIRFLOW_DAG_TMP + "pnt_tree.json"

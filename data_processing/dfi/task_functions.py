@@ -11,20 +11,20 @@ import pandas as pd
 import py7zr
 import requests
 from airflow.sdk import task
-from datagouvfr_data_pipelines.config import (
+from datagouv_dags.config import (
     AIRFLOW_DAG_HOME,
     AIRFLOW_DAG_TMP,
     AIRFLOW_ENV,
     S3_BUCKET_DATA_PIPELINE_OPEN,
 )
-from datagouvfr_data_pipelines.utils.datagouv import (
+from datagouv_dags.utils.datagouv import (
     local_client,
 )
-from datagouvfr_data_pipelines.utils.download import download_files
-from datagouvfr_data_pipelines.utils.filesystem import File
-from datagouvfr_data_pipelines.utils.s3 import S3Client
-from datagouvfr_data_pipelines.utils.tasks import force_rebuild_requested
-from datagouvfr_data_pipelines.utils.tchap import send_message
+from datagouv_dags.utils.download import download_files
+from datagouv_dags.utils.filesystem import File
+from datagouv_dags.utils.s3 import S3Client
+from datagouv_dags.utils.tasks import force_rebuild_requested
+from datagouv_dags.utils.tchap import send_message
 
 _HEAD_TIMEOUT = 30  # seconds, for the resources reachability checks
 
