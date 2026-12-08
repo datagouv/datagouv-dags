@@ -1,6 +1,6 @@
 """Regression test for the CSV export of the dashboard support stats.
 
-Reproduces the bug fixed in datagouv/datagouvfr_data_pipelines#760.
+Reproduces the bug fixed in datagouv/datagouv-dags#760.
 
 Before the fix, ``gather_and_upload`` exported the (transposed) ``stats``
 DataFrame with ``stats.to_csv(...)`` but without an ``index_label``. Because the

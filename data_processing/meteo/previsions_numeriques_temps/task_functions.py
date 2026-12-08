@@ -187,7 +187,7 @@ def construct_all_possible_files(model: str, pack: str, grid: str, **kwargs) -> 
     return True
 
 
-# to restore the file structure test, code is here: https://github.com/datagouv/datagouvfr_data_pipelines/blob/ec30e343ced4be8442c141a5473a349c3de331d5/data_processing/meteo/previsions_numeriques_temps/task_functions.py#L197
+# to restore the file structure test, code is here: https://github.com/datagouv/datagouv-dags/blob/ec30e343ced4be8442c141a5473a349c3de331d5/data_processing/meteo/previsions_numeriques_temps/task_functions.py#L197
 # def test_file_structure(filepath: str) -> bool:
 #     # open and check that grib file is properly structured
 #     try:

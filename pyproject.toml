@@ -1,5 +1,5 @@
 [project]
-name = "datagouvfr-data-pipelines"
+name = "datagouv-dags"
 # Informational only: this repo is not built nor published
 # (`[tool.uv] package = false`), releases are tag-based and driven by
 # `tag-version.sh` (see README "Releasing"). This field is never bumped: it has
