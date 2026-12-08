@@ -5,6 +5,7 @@ from datetime import datetime, timedelta, timezone
 
 from airflow.sdk import DAG, task
 from airflow_client.client.api import dag_run_api
+
 from datagouv_dags.config import (
     AIRFLOW_DAG_HOME,
     AIRFLOW_ENV,
@@ -31,10 +32,13 @@ def get_directory_size(directory):
 @task()
 def delete_old_logs_and_directories(**context):
     total_size_bytes = 0
+    # AIRFLOW_DAG_HOME is the DAGs mount root (e.g. /opt/airflow/dags/<repo>/);
+    # the Airflow logs live in the Airflow home two levels above it
+    # (e.g. /opt/airflow/logs).
     log_dir = (
         "/opt/airflow/logs"
         if AIRFLOW_ENV == "dev"
-        else f"{'/'.join(AIRFLOW_DAG_HOME.split('/')[:-2])}/logs"
+        else f"{'/'.join(AIRFLOW_DAG_HOME.split('/')[:-3])}/logs"
     )
     cutoff_date = datetime.now() - timedelta(days=nb_days_to_keep)
 
