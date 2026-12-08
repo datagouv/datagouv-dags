@@ -105,13 +105,30 @@ def _build_client_for_url():
 
 def _streaming_response(body: bytes) -> HTTPResponse:
     # Real urllib3.HTTPResponse over a BytesIO: exercises the same streaming
-    # primitives (read/readinto) that requests' raw exposes.
+    # primitives (read/readinto) that requests' raw exposes. auto_close is left
+    # at its default (True), matching what requests produces for a real streamed
+    # GET, so that reaching EOF closes the response exactly like the live case
+    # that regressed in #895.
     return HTTPResponse(
         body=io.BytesIO(body),
         preload_content=False,
-        auto_close=False,
         status=200,
+        headers={"Content-Length": str(len(body))},
     )
+
+
+def _read_fileobj_chunked_to_eof(fileobj, chunk_size=8 * 1024 * 1024) -> bytes:
+    # Simulates how boto3/s3transfer consumes a non-seekable Fileobj in a
+    # multipart upload: repeated .read() calls until EOF (8 MiB part size, the
+    # s3transfer default). #895 wrapped response.raw in io.BufferedReader, which
+    # made this exact loop raise ValueError: read of closed file once the
+    # underlying response reached EOF.
+    parts: list[bytes] = []
+    while True:
+        chunk = fileobj.read(chunk_size)
+        if not chunk:
+            return b"".join(parts)
+        parts.append(chunk)
 
 
 class _FakeStreamingSession:
@@ -141,7 +158,13 @@ class _FakeStreamingResponse:
         return None
 
 
-def test_send_from_url_streams_full_body_as_buffered_reader():
+def test_send_from_url_streams_full_body_as_raw_response():
+    # Regression test for the streaming fix after #895: wrapping response.raw in io.BufferedReader
+    # (previously done to satisfy mypy) made boto3 fail with
+    # `ValueError: read of closed file` while streaming the upload. The raw
+    # urllib3.HTTPResponse must be passed through unchanged. We read the Fileobj
+    # the way s3transfer does (chunked until EOF, within the still-open HTTP
+    # response) so the runtime streaming failure is exercised, not only the type.
     body = b"some response payload to stream" * 100
     session = _FakeStreamingSession(body)
     client = _build_client_for_url()
@@ -149,14 +172,15 @@ def test_send_from_url_streams_full_body_as_buffered_reader():
     # boto3 reads the Fileobj while the HTTP response is still open, so we
     # capture it from within upload_fileobj.
     client.bucket.upload_fileobj.side_effect = lambda **kw: read_body.append(
-        kw["Fileobj"].read()
+        _read_fileobj_chunked_to_eof(kw["Fileobj"])
     )
 
     client.send_from_url("https://varnish.example/x.csv", "x.csv", session=session)
 
     client.bucket.upload_fileobj.assert_called_once()
     fileobj = client.bucket.upload_fileobj.call_args.kwargs["Fileobj"]
-    assert isinstance(fileobj, io.BufferedReader)
+    assert isinstance(fileobj, HTTPResponse)
+    assert not isinstance(fileobj, io.BufferedReader)
     assert read_body == [body]
     assert fileobj.readable()
 

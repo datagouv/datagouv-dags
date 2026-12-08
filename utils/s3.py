@@ -444,8 +444,6 @@ class S3Client:
             logging.info(f"to {self.bucket.name}/{destination_file_path}")
             self.bucket.upload_fileobj(
                 Key=destination_file_path,
-                # requests' raw is a file-like urllib3.HTTPResponse, but is not
-                # typed as IO; BufferedReader exposes it as an IO[bytes].
-                Fileobj=BufferedReader(response.raw),
+                Fileobj=response.raw,  # type: ignore[arg-type]
                 ExtraArgs=({"ACL": "public-read"} if is_public else {}),
             )
