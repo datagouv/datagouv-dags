@@ -14,7 +14,7 @@ from datagouv_dags.utils.mails import send_mail_datagouv
 from datagouv_dags.utils.s3 import S3Client
 from datagouv_dags.utils.tchap import send_message
 
-DAG_FOLDER = "datagouvfr_data_pipelines/dgv/monitoring/digest/"
+DAG_FOLDER = "datagouv_dags/dgv/monitoring/digest/"
 DAG_NAME = "dgv_digests"
 S3_PATH = "dgv/"
 TMP_FOLDER = AIRFLOW_DAG_TMP + DAG_NAME

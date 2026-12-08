@@ -22,7 +22,7 @@ from datagouv_dags.utils.s3 import S3Client, S3ClientKwargs
 from datagouv_dags.utils.sftp import SFTPClient
 
 TMP_FOLDER = f"{AIRFLOW_DAG_TMP}meteo_pe/"
-ROOT_FOLDER = "datagouvfr_data_pipelines/data_processing/"
+ROOT_FOLDER = "datagouv_dags/data_processing/"
 TIME_DEPTH_TO_KEEP = timedelta(days=2)
 # When True, retention deletion (S3 and SFTP) in remove_old_occurrences is only
 # logged, never actually performed.

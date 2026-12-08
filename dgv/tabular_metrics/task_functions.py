@@ -16,7 +16,7 @@ from datagouv_dags.utils.filesystem import File
 from datagouv_dags.utils.postgres import PostgresClient
 from datagouv_dags.utils.s3 import S3Client, S3ClientKwargs
 
-DAG_FOLDER = "datagouvfr_data_pipelines/dgv/tabular_metrics/"
+DAG_FOLDER = "datagouv_dags/dgv/tabular_metrics/"
 TMP_FOLDER = f"{AIRFLOW_DAG_TMP}tabular_metrics/"
 s3_client_kwargs: S3ClientKwargs = {
     "bucket": S3_BUCKET_INFRA,

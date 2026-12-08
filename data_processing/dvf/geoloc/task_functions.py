@@ -36,7 +36,7 @@ from datagouv_dags.utils.retry import simple_connection_retry
 from datagouv_dags.utils.s3 import S3Client
 from datagouv_dags.utils.tchap import send_message
 
-DAG_FOLDER = AIRFLOW_DAG_HOME + "datagouvfr_data_pipelines/data_processing/"
+DAG_FOLDER = AIRFLOW_DAG_HOME + "datagouv_dags/data_processing/"
 TMP_FOLDER = f"{AIRFLOW_DAG_TMP}dvf/"
 CADASTRE_FILE = f"{TMP_FOLDER}cadastre.parquet"
 

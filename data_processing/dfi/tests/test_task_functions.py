@@ -26,7 +26,7 @@ def _import_task_functions(monkeypatch):
     a temp dir holding a copy.
     """
     tmp = tempfile.mkdtemp()
-    dest = os.path.join(tmp, "datagouvfr_data_pipelines", "data_processing", "dfi")
+    dest = os.path.join(tmp, "datagouv_dags", "data_processing", "dfi")
     os.makedirs(dest, exist_ok=True)
     shutil.copy(CONFIG_JSON, os.path.join(dest, "config.json"))
 

@@ -25,7 +25,7 @@ from datagouv_dags.utils.s3 import S3Client
 from datagouv_dags.utils.tchap import send_message
 from dateutil import parser
 
-ROOT_FOLDER = "datagouvfr_data_pipelines/data_processing/"
+ROOT_FOLDER = "datagouv_dags/data_processing/"
 TMP_FOLDER = f"{AIRFLOW_DAG_TMP}meteo_ftp/"
 s3_folder = "data/synchro_ftp/"
 bucket = "meteofrance"

@@ -20,7 +20,7 @@ from datagouv_dags.utils.datagouv import (
 from datagouv_dags.utils.filesystem import File
 from datagouv_dags.utils.s3 import S3Client
 
-DAG_FOLDER = "datagouvfr_data_pipelines/data_processing/"
+DAG_FOLDER = "datagouv_dags/data_processing/"
 TMP_FOLDER = f"{AIRFLOW_DAG_TMP}elections-mirroring/"
 ID_CURRENT_ELECTION = "LG2024"
 URL_ELECTIONS_HTTP_SERVER = (

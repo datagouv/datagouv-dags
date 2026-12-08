@@ -13,7 +13,7 @@ from datagouv_dags.utils.retry import simple_connection_retry
 from shapely.geometry import Point, shape
 
 with open(
-    f"{AIRFLOW_DAG_HOME}/datagouvfr_data_pipelines/schema/irve/geo_utils/france_bbox.geojson"
+    f"{AIRFLOW_DAG_HOME}/datagouv_dags/schema/irve/geo_utils/france_bbox.geojson"
 ) as f:
     FRANCE_BBOXES = geojson.load(f)
 

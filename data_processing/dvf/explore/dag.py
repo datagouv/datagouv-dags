@@ -33,7 +33,7 @@ from datagouv_dags.data_processing.dvf.explore.task_functions import (
 )
 from datagouv_dags.utils.tasks import clean_up_folder
 
-DAG_FOLDER = "datagouvfr_data_pipelines/data_processing/"
+DAG_FOLDER = "datagouv_dags/data_processing/"
 start, end = get_year_interval()
 
 with DAG(

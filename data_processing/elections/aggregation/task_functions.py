@@ -18,7 +18,7 @@ from datagouv_dags.utils.filesystem import File
 from datagouv_dags.utils.s3 import S3Client
 from datagouv_dags.utils.tchap import send_message
 
-DAG_FOLDER = "datagouvfr_data_pipelines/data_processing/"
+DAG_FOLDER = "datagouv_dags/data_processing/"
 TMP_FOLDER = f"{AIRFLOW_DAG_TMP}elections/"
 
 dtypes: dict[str, dict[str, str]] = {

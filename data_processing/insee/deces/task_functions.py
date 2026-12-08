@@ -23,7 +23,7 @@ from datagouv_dags.utils.tasks import force_rebuild_requested
 from datagouv_dags.utils.tchap import send_message
 from datagouv_dags.utils.utils import MOIS_FR
 
-DAG_FOLDER = "datagouvfr_data_pipelines/data_processing/"
+DAG_FOLDER = "datagouv_dags/data_processing/"
 TMP_FOLDER = f"{AIRFLOW_DAG_TMP}deces/"
 with open(f"{AIRFLOW_DAG_HOME}{DAG_FOLDER}insee/deces/config.json") as fp:
     config = json.load(fp)

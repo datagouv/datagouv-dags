@@ -27,7 +27,7 @@ from datagouv_dags.utils.s3 import S3Client
 from datagouv_dags.utils.tchap import send_message
 from jinja2 import Environment, FileSystemLoader
 
-ROOT_FOLDER = "datagouvfr_data_pipelines/data_processing/"
+ROOT_FOLDER = "datagouv_dags/data_processing/"
 TMP_FOLDER = f"{AIRFLOW_DAG_TMP}meteo_pg/"
 with open(f"{AIRFLOW_DAG_HOME}{ROOT_FOLDER}meteo/config.json") as fp:
     config = json.load(fp)

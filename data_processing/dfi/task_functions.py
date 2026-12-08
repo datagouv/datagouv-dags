@@ -28,7 +28,7 @@ from datagouv_dags.utils.tchap import send_message
 
 _HEAD_TIMEOUT = 30  # seconds, for the resources reachability checks
 
-DAG_FOLDER = "datagouvfr_data_pipelines/data_processing/"
+DAG_FOLDER = "datagouv_dags/data_processing/"
 TMP_FOLDER = f"{AIRFLOW_DAG_TMP}dfi/"
 with open(f"{AIRFLOW_DAG_HOME}{DAG_FOLDER}dfi/config.json") as fp:
     config = json.load(fp)
