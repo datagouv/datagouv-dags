@@ -1,5 +1,6 @@
 import logging
 import os
+from pathlib import Path
 
 
 def _get(key, default=""):
@@ -17,7 +18,15 @@ def _get(key, default=""):
 
 
 # Global
-AIRFLOW_DAG_HOME = _get("AIRFLOW_DAG_HOME", "/opt/airflow/dags/")
+# This file lives at the root of the `datagouv_dags` package. DATAGOUV_DAGS_DIR
+# is that package directory: all DAG assets (config.json, sql/, scripts,
+# notebooks...) are resolved relative to it.
+DATAGOUV_DAGS_DIR = f"{Path(__file__).resolve().parent}/"
+# DATAGOUV_DAGS_ROOT is the git checkout root (one level above), needed only
+# where the Python import root itself is required (notebook sys.path, platform
+# layout inference). Both are located from the file, so they do not depend on
+# an Airflow variable being correctly configured on the platform.
+DATAGOUV_DAGS_ROOT = f"{Path(__file__).resolve().parent.parent}/"
 AIRFLOW_DAG_TMP = _get("AIRFLOW_DAG_TMP", "/tmp/")
 AIRFLOW_ENV = _get("AIRFLOW_ENV", "dev")
 AIRFLOW_URL = _get("AIRFLOW_URL", "")

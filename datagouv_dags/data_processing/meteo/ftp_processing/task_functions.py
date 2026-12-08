@@ -14,9 +14,9 @@ from airflow.sdk import task
 from dateutil import parser
 
 from datagouv_dags.config import (
-    AIRFLOW_DAG_HOME,
     AIRFLOW_DAG_TMP,
     AIRFLOW_ENV,
+    DATAGOUV_DAGS_DIR,
     SECRET_FTP_METEO_ADDRESS,
     SECRET_FTP_METEO_PASSWORD,
     SECRET_FTP_METEO_USER,
@@ -26,11 +26,11 @@ from datagouv_dags.utils.filesystem import File
 from datagouv_dags.utils.s3 import S3Client
 from datagouv_dags.utils.tchap import send_message
 
-ROOT_FOLDER = "datagouv_dags/data_processing/"
+ROOT_FOLDER = "data_processing/"
 TMP_FOLDER = f"{AIRFLOW_DAG_TMP}meteo_ftp/"
 s3_folder = "data/synchro_ftp/"
 bucket = "meteofrance"
-with open(f"{AIRFLOW_DAG_HOME}{ROOT_FOLDER}meteo/config.json") as fp:
+with open(f"{DATAGOUV_DAGS_DIR}{ROOT_FOLDER}meteo/config.json") as fp:
     config = json.load(fp)
 hooks = ["latest", "previous"]
 

@@ -50,7 +50,8 @@ _stub_module("airflow.utils.state", State=_fake_state)
 # --- datagouv_dags.config ---
 _stub_module(
     "datagouv_dags.config",
-    AIRFLOW_DAG_HOME=f"{package_dir.parent}/",
+    DATAGOUV_DAGS_DIR=f"{package_dir}/",
+    DATAGOUV_DAGS_ROOT=f"{package_dir.parent}/",
     AIRFLOW_DAG_TMP="/tmp/",
     AIRFLOW_ENV="dev",
     AIRFLOW_URL="http://test-airflow",

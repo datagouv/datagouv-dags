@@ -10,9 +10,9 @@ from airflow.sdk import task
 from bs4 import BeautifulSoup
 
 from datagouv_dags.config import (
-    AIRFLOW_DAG_HOME,
     AIRFLOW_DAG_TMP,
     AIRFLOW_ENV,
+    DATAGOUV_DAGS_DIR,
     S3_BUCKET_DATA_PIPELINE_OPEN,
 )
 from datagouv_dags.utils.datagouv import (
@@ -21,7 +21,7 @@ from datagouv_dags.utils.datagouv import (
 from datagouv_dags.utils.filesystem import File
 from datagouv_dags.utils.s3 import S3Client
 
-DAG_FOLDER = "datagouv_dags/data_processing/"
+DAG_FOLDER = "data_processing/"
 TMP_FOLDER = f"{AIRFLOW_DAG_TMP}elections-mirroring/"
 ID_CURRENT_ELECTION = "LG2024"
 URL_ELECTIONS_HTTP_SERVER = (
@@ -345,7 +345,7 @@ def publish_results_elections(**context):
         if max_dates[md] > max_date:
             max_date = max_dates[md]
     with open(
-        f"{AIRFLOW_DAG_HOME}{DAG_FOLDER}elections/miom_mirroring/config.json"
+        f"{DATAGOUV_DAGS_DIR}{DAG_FOLDER}elections/miom_mirroring/config.json"
     ) as fp:
         data = json.load(fp)
     for d in data:

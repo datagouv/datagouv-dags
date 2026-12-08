@@ -19,18 +19,18 @@ from airflow.sdk.bases.hook import BaseHook
 from jinja2 import Environment, FileSystemLoader
 
 from datagouv_dags.config import (
-    AIRFLOW_DAG_HOME,
     AIRFLOW_DAG_TMP,
     AIRFLOW_ENV,
+    DATAGOUV_DAGS_DIR,
 )
 from datagouv_dags.utils.filesystem import File
 from datagouv_dags.utils.postgres import PostgresClient
 from datagouv_dags.utils.s3 import S3Client
 from datagouv_dags.utils.tchap import send_message
 
-ROOT_FOLDER = "datagouv_dags/data_processing/"
+ROOT_FOLDER = "data_processing/"
 TMP_FOLDER = f"{AIRFLOW_DAG_TMP}meteo_pg/"
-with open(f"{AIRFLOW_DAG_HOME}{ROOT_FOLDER}meteo/config.json") as fp:
+with open(f"{DATAGOUV_DAGS_DIR}{ROOT_FOLDER}meteo/config.json") as fp:
     config = json.load(fp)
 
 SCHEMA_NAME = "meteo"
@@ -188,7 +188,7 @@ def build_deletions_file_name(file_name: str) -> str:
 def create_tables_if_not_exists(**context):
     context["ti"].xcom_push(key="start", value=datetime.now().timestamp())
     file_loader = FileSystemLoader(
-        f"{AIRFLOW_DAG_HOME}{ROOT_FOLDER}meteo/pg_processing/sql/"
+        f"{DATAGOUV_DAGS_DIR}{ROOT_FOLDER}meteo/pg_processing/sql/"
     )
     env = Environment(loader=file_loader)
     template = env.get_template("create.sql.jinja")

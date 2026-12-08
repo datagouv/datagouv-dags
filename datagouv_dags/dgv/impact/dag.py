@@ -29,7 +29,7 @@ from datagouv_dags.dgv.impact.task_functions import (
 )
 from datagouv_dags.utils.tasks import clean_up_folder
 
-DAG_FOLDER = "datagouv_dags/dgv/impact/"
+DAG_FOLDER = "dgv/impact/"
 DAG_NAME = "dgv_impact"
 
 default_args = {

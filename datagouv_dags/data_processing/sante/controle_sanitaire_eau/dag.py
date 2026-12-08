@@ -31,7 +31,7 @@ from datagouv_dags.utils.tasks import (
     force_rebuild_params,
 )
 
-DAG_FOLDER = "datagouv_dags/data_processing/"
+DAG_FOLDER = "data_processing/"
 
 default_args = {
     "retries": 5,

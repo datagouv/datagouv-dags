@@ -14,9 +14,9 @@ from airflow.sdk import task
 from unidecode import unidecode
 
 from datagouv_dags.config import (
-    AIRFLOW_DAG_HOME,
     AIRFLOW_DAG_TMP,
     AIRFLOW_ENV,
+    DATAGOUV_DAGS_DIR,
     S3_BUCKET_DATA_PIPELINE,
     S3_BUCKET_DATA_PIPELINE_OPEN,
 )
@@ -26,7 +26,7 @@ from datagouv_dags.utils.postgres import PostgresClient
 from datagouv_dags.utils.s3 import S3Client
 from datagouv_dags.utils.tchap import send_message
 
-DAG_FOLDER = "datagouv_dags/data_processing/"
+DAG_FOLDER = "data_processing/"
 TMP_FOLDER = f"{AIRFLOW_DAG_TMP}dvf/"
 DPEDIR = f"{TMP_FOLDER}dpe/"
 schema = "dvf"
@@ -55,7 +55,7 @@ def build_table_name(table: str) -> str:
 def create_copro_table() -> None:
     PostgresClient(conn_name="POSTGRES_DVF", schema=schema).execute_sql_file(
         file=File(
-            source_path=f"{AIRFLOW_DAG_HOME}{DAG_FOLDER}dvf/explore/sql/",
+            source_path=f"{DATAGOUV_DAGS_DIR}{DAG_FOLDER}dvf/explore/sql/",
             source_name="create_copro_table.sql",
         ),
     )
@@ -65,7 +65,7 @@ def create_copro_table() -> None:
 def create_dpe_table() -> None:
     PostgresClient(conn_name="POSTGRES_DVF", schema=schema).execute_sql_file(
         file=File(
-            source_path=f"{AIRFLOW_DAG_HOME}{DAG_FOLDER}dvf/explore/sql/",
+            source_path=f"{DATAGOUV_DAGS_DIR}{DAG_FOLDER}dvf/explore/sql/",
             source_name="create_dpe_table.sql",
         ),
     )
@@ -75,7 +75,7 @@ def create_dpe_table() -> None:
 def create_dvf_table() -> None:
     PostgresClient(conn_name="POSTGRES_DVF", schema=schema).execute_sql_file(
         file=File(
-            source_path=f"{AIRFLOW_DAG_HOME}{DAG_FOLDER}dvf/explore/sql/",
+            source_path=f"{DATAGOUV_DAGS_DIR}{DAG_FOLDER}dvf/explore/sql/",
             source_name="create_dvf_table.sql",
         ),
     )
@@ -85,7 +85,7 @@ def create_dvf_table() -> None:
 def index_dvf_table() -> None:
     PostgresClient(conn_name="POSTGRES_DVF", schema=schema).execute_sql_file(
         file=File(
-            source_path=f"{AIRFLOW_DAG_HOME}{DAG_FOLDER}dvf/explore/sql/",
+            source_path=f"{DATAGOUV_DAGS_DIR}{DAG_FOLDER}dvf/explore/sql/",
             source_name="index_dvf_table.sql",
         ),
     )
@@ -95,7 +95,7 @@ def index_dvf_table() -> None:
 def create_stats_dvf_table() -> None:
     PostgresClient(conn_name="POSTGRES_DVF", schema=schema).execute_sql_file(
         file=File(
-            source_path=f"{AIRFLOW_DAG_HOME}{DAG_FOLDER}dvf/explore/sql/",
+            source_path=f"{DATAGOUV_DAGS_DIR}{DAG_FOLDER}dvf/explore/sql/",
             source_name="create_stats_dvf_table.sql",
         ),
     )
@@ -105,7 +105,7 @@ def create_stats_dvf_table() -> None:
 def create_distribution_table() -> None:
     PostgresClient(conn_name="POSTGRES_DVF", schema=schema).execute_sql_file(
         file=File(
-            source_path=f"{AIRFLOW_DAG_HOME}{DAG_FOLDER}dvf/explore/sql/",
+            source_path=f"{DATAGOUV_DAGS_DIR}{DAG_FOLDER}dvf/explore/sql/",
             source_name="create_distribution_table.sql",
         ),
     )
@@ -115,7 +115,7 @@ def create_distribution_table() -> None:
 def create_whole_period_table() -> None:
     PostgresClient(conn_name="POSTGRES_DVF", schema=schema).execute_sql_file(
         file=File(
-            source_path=f"{AIRFLOW_DAG_HOME}{DAG_FOLDER}dvf/explore/sql/",
+            source_path=f"{DATAGOUV_DAGS_DIR}{DAG_FOLDER}dvf/explore/sql/",
             source_name="create_whole_period_table.sql",
         ),
     )
@@ -228,7 +228,7 @@ def populate_dvf_table() -> None:
 def alter_dvf_table() -> None:
     PostgresClient(conn_name="POSTGRES_DVF", schema=schema).execute_sql_file(
         File(
-            source_path=f"{AIRFLOW_DAG_HOME}{DAG_FOLDER}dvf/explore/sql/",
+            source_path=f"{DATAGOUV_DAGS_DIR}{DAG_FOLDER}dvf/explore/sql/",
             source_name="alter_dvf_table.sql",
         ),
     )
@@ -389,7 +389,7 @@ def process_dpe() -> None:
 def index_dpe_table() -> None:
     PostgresClient(conn_name="POSTGRES_DVF", schema=schema).execute_sql_file(
         File(
-            source_path=f"{AIRFLOW_DAG_HOME}{DAG_FOLDER}dvf/explore/sql/",
+            source_path=f"{DATAGOUV_DAGS_DIR}{DAG_FOLDER}dvf/explore/sql/",
             source_name="index_dpe_table.sql",
         ),
     )
@@ -1228,7 +1228,7 @@ def send_distribution_to_s3() -> None:
 @task()
 def publish_stats_dvf(**context) -> None:
     s3_client = S3Client(bucket=S3_BUCKET_DATA_PIPELINE_OPEN)
-    with open(f"{AIRFLOW_DAG_HOME}{DAG_FOLDER}dvf/explore/config.json") as fp:
+    with open(f"{DATAGOUV_DAGS_DIR}{DAG_FOLDER}dvf/explore/config.json") as fp:
         data = json.load(fp)
     local_client.resource(
         id=data["mensuelles"][AIRFLOW_ENV]["resource_id"],
@@ -1279,7 +1279,7 @@ def publish_stats_dvf(**context) -> None:
 #             if "full-" in f
 #         ]
 #     )
-#     with open(f"{AIRFLOW_DAG_HOME}{DAG_FOLDER}dvf/explore/config.json") as fp:
+#     with open(f"{DATAGOUV_DAGS_DIR}{DAG_FOLDER}dvf/explore/config.json") as fp:
 #         data = json.load(fp)
 #     period = (
 #         f"janvier {min(years)} - décembre {max(years)}"

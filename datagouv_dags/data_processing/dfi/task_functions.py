@@ -13,9 +13,9 @@ import requests
 from airflow.sdk import task
 
 from datagouv_dags.config import (
-    AIRFLOW_DAG_HOME,
     AIRFLOW_DAG_TMP,
     AIRFLOW_ENV,
+    DATAGOUV_DAGS_DIR,
     S3_BUCKET_DATA_PIPELINE_OPEN,
 )
 from datagouv_dags.utils.datagouv import (
@@ -29,9 +29,9 @@ from datagouv_dags.utils.tchap import send_message
 
 _HEAD_TIMEOUT = 30  # seconds, for the resources reachability checks
 
-DAG_FOLDER = "datagouv_dags/data_processing/"
+DAG_FOLDER = "data_processing/"
 TMP_FOLDER = f"{AIRFLOW_DAG_TMP}dfi/"
-with open(f"{AIRFLOW_DAG_HOME}{DAG_FOLDER}dfi/config.json") as fp:
+with open(f"{DATAGOUV_DAGS_DIR}{DAG_FOLDER}dfi/config.json") as fp:
     config = json.load(fp)
 
 CREATE_NATURE_DFI_CODES = """CREATE OR REPLACE TABLE nature_dfi_codes AS

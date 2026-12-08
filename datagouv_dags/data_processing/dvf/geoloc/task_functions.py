@@ -14,8 +14,8 @@ from airflow.sdk import task
 from datagouv import Dataset
 
 from datagouv_dags.config import (
-    AIRFLOW_DAG_HOME,
     AIRFLOW_DAG_TMP,
+    DATAGOUV_DAGS_DIR,
 )
 from datagouv_dags.data_processing.dvf.geoloc.utils.cadastre_index import (
     enrich_with_cadastre,
@@ -37,7 +37,7 @@ from datagouv_dags.utils.retry import simple_connection_retry
 from datagouv_dags.utils.s3 import S3Client
 from datagouv_dags.utils.tchap import send_message
 
-DAG_FOLDER = AIRFLOW_DAG_HOME + "datagouv_dags/data_processing/"
+DAG_FOLDER = DATAGOUV_DAGS_DIR + "data_processing/"
 TMP_FOLDER = f"{AIRFLOW_DAG_TMP}dvf/"
 CADASTRE_FILE = f"{TMP_FOLDER}cadastre.parquet"
 

@@ -9,9 +9,9 @@ from airflow.sdk import task
 from unidecode import unidecode
 
 from datagouv_dags.config import (
-    AIRFLOW_DAG_HOME,
     AIRFLOW_DAG_TMP,
     AIRFLOW_ENV,
+    DATAGOUV_DAGS_DIR,
     S3_BUCKET_DATA_PIPELINE_OPEN,
 )
 from datagouv_dags.utils.conversions import csv_to_parquet
@@ -22,9 +22,9 @@ from datagouv_dags.utils.tasks import force_rebuild_requested
 from datagouv_dags.utils.tchap import send_message
 from datagouv_dags.utils.utils import MOIS_FR
 
-DAG_FOLDER = "datagouv_dags/data_processing/"
+DAG_FOLDER = "data_processing/"
 TMP_FOLDER = f"{AIRFLOW_DAG_TMP}rna/"
-with open(f"{AIRFLOW_DAG_HOME}{DAG_FOLDER}rna/config.json") as fp:
+with open(f"{DATAGOUV_DAGS_DIR}{DAG_FOLDER}rna/config.json") as fp:
     config = json.load(fp)
 
 

@@ -8,9 +8,9 @@ from airflow.sdk import task
 from datagouv import Client
 
 from datagouv_dags.config import (
-    AIRFLOW_DAG_HOME,
     AIRFLOW_DAG_TMP,
     AIRFLOW_ENV,
+    DATAGOUV_DAGS_DIR,
     S3_BUCKET_DATA_PIPELINE_OPEN,
 )
 from datagouv_dags.utils.conversions import csv_to_parquet
@@ -19,7 +19,7 @@ from datagouv_dags.utils.filesystem import File
 from datagouv_dags.utils.s3 import S3Client
 from datagouv_dags.utils.tchap import send_message
 
-DAG_FOLDER = "datagouv_dags/data_processing/"
+DAG_FOLDER = "data_processing/"
 TMP_FOLDER = f"{AIRFLOW_DAG_TMP}elections/"
 
 dtypes: dict[str, dict[str, str]] = {
@@ -148,7 +148,9 @@ def send_results_to_s3():
 @task()
 def publish_results_elections():
     s3_client = S3Client(bucket=S3_BUCKET_DATA_PIPELINE_OPEN)
-    with open(f"{AIRFLOW_DAG_HOME}{DAG_FOLDER}elections/aggregation/config.json") as fp:
+    with open(
+        f"{DATAGOUV_DAGS_DIR}{DAG_FOLDER}elections/aggregation/config.json"
+    ) as fp:
         config = json.load(fp)
     for ext in ["csv", "parquet"]:
         local_client.resource(
@@ -193,7 +195,9 @@ def publish_results_elections():
 
 @task()
 def notification():
-    with open(f"{AIRFLOW_DAG_HOME}{DAG_FOLDER}elections/aggregation/config.json") as fp:
+    with open(
+        f"{DATAGOUV_DAGS_DIR}{DAG_FOLDER}elections/aggregation/config.json"
+    ) as fp:
         config = json.load(fp)
     send_message(
         text=(
