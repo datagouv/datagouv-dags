@@ -21,7 +21,7 @@ from datagouv_dags.utils.s3 import S3Client
 from datagouv_dags.utils.tasks import force_rebuild_requested
 from datagouv_dags.utils.tchap import send_message
 
-DAG_FOLDER = "datagouv_dags/data_processing/"
+DAG_FOLDER = "data_processing/"
 TMP_FOLDER = f"{AIRFLOW_DAG_TMP}controle_sanitaire_eau/"
 CHUNK_SIZE = 100_000
 dataset_id = "6a19b9c37d14bf8843ad1596"

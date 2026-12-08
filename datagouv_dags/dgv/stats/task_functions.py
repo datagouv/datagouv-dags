@@ -6,9 +6,9 @@ import requests
 from airflow.sdk import task
 
 from datagouv_dags.config import (
-    AIRFLOW_DAG_HOME,
     AIRFLOW_DAG_TMP,
     AIRFLOW_ENV,
+    DATAGOUV_DAGS_DIR,
 )
 from datagouv_dags.utils.datagouv import (
     DATAGOUV_MATOMO_ID,
@@ -17,8 +17,8 @@ from datagouv_dags.utils.datagouv import (
 from datagouv_dags.utils.filesystem import File
 
 TMP_FOLDER = f"{AIRFLOW_DAG_TMP}dgv_stats/"
-DAG_FOLDER = "datagouv_dags/dgv/stats/"
-with open(f"{AIRFLOW_DAG_HOME}{DAG_FOLDER}config.json") as fp:
+DAG_FOLDER = "dgv/stats/"
+with open(f"{DATAGOUV_DAGS_DIR}{DAG_FOLDER}config.json") as fp:
     config = json.load(fp)
 yesterday = datetime.today() - timedelta(days=1)
 

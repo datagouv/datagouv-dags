@@ -17,7 +17,7 @@ from datetime import datetime, timedelta
 from airflow.providers.standard.operators.bash import BashOperator
 from airflow.sdk import DAG, TaskGroup
 
-from datagouv_dags.config import AIRFLOW_DAG_HOME
+from datagouv_dags.config import DATAGOUV_DAGS_DIR
 from datagouv_dags.data_processing.dvf.explore.task_functions import (
     TMP_FOLDER,
     alter_dvf_table,
@@ -48,7 +48,7 @@ from datagouv_dags.data_processing.dvf.explore.task_functions import (
 )
 from datagouv_dags.utils.tasks import clean_up_folder
 
-DAG_FOLDER = "datagouv_dags/data_processing/"
+DAG_FOLDER = "data_processing/"
 start, end = get_year_interval()
 
 with DAG(
@@ -64,7 +64,7 @@ with DAG(
     download_geo_data = BashOperator(
         task_id="download_geo_data",
         bash_command=(
-            f"sh {AIRFLOW_DAG_HOME}{DAG_FOLDER}"
+            f"sh {DATAGOUV_DAGS_DIR}{DAG_FOLDER}"
             f"dvf/explore/scripts/script_dl_geo.sh {TMP_FOLDER} "
             f"{start} {end} "
         ),
@@ -75,7 +75,7 @@ with DAG(
             BashOperator(
                 task_id="download_copro",
                 bash_command=(
-                    f"sh {AIRFLOW_DAG_HOME}{DAG_FOLDER}"
+                    f"sh {DATAGOUV_DAGS_DIR}{DAG_FOLDER}"
                     f"dvf/explore/scripts/script_dl_copro.sh {TMP_FOLDER} "
                 ),
             )
@@ -88,7 +88,7 @@ with DAG(
             BashOperator(
                 task_id="download_dpe",
                 bash_command=(
-                    f"sh {AIRFLOW_DAG_HOME}{DAG_FOLDER}dvf/explore/scripts/script_dl_dpe.sh {TMP_FOLDER} "
+                    f"sh {DATAGOUV_DAGS_DIR}{DAG_FOLDER}dvf/explore/scripts/script_dl_dpe.sh {TMP_FOLDER} "
                 ),
             )
             >> process_dpe()

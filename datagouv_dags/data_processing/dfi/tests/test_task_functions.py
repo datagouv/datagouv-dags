@@ -22,17 +22,17 @@ DOM = {"971", "972", "973", "974", "976"}
 def _import_task_functions(monkeypatch):
     """Import the real task_functions module.
 
-    It reads config.json at import time from AIRFLOW_DAG_HOME, so point it at
+    It reads config.json at import time from DATAGOUV_DAGS_DIR, so point it at
     a temp dir holding a copy.
     """
     tmp = tempfile.mkdtemp()
-    dest = os.path.join(tmp, "datagouv_dags", "data_processing", "dfi")
+    dest = os.path.join(tmp, "data_processing", "dfi")
     os.makedirs(dest, exist_ok=True)
     shutil.copy(CONFIG_JSON, os.path.join(dest, "config.json"))
 
     import datagouv_dags.config as cfg
 
-    monkeypatch.setattr(cfg, "AIRFLOW_DAG_HOME", tmp + "/")
+    monkeypatch.setattr(cfg, "DATAGOUV_DAGS_DIR", tmp + "/")
 
     module_name = "datagouv_dags.data_processing.dfi.task_functions"
     if module_name in sys.modules:

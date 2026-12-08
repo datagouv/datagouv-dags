@@ -10,9 +10,9 @@ import requests
 from airflow.sdk import task
 
 from datagouv_dags.config import (
-    AIRFLOW_DAG_HOME,
     AIRFLOW_DAG_TMP,
     AIRFLOW_ENV,
+    DATAGOUV_DAGS_DIR,
     DATAGOUV_SECRET_API_KEY,
     DEMO_DATAGOUV_SECRET_API_KEY,
 )
@@ -23,7 +23,7 @@ from datagouv_dags.utils.s3 import S3Client, S3ClientKwargs
 from datagouv_dags.utils.sftp import SFTPClient
 
 TMP_FOLDER = f"{AIRFLOW_DAG_TMP}meteo_pe/"
-ROOT_FOLDER = "datagouv_dags/data_processing/"
+ROOT_FOLDER = "data_processing/"
 TIME_DEPTH_TO_KEEP = timedelta(days=2)
 # When True, retention deletion (S3 and SFTP) in remove_old_occurrences is only
 # logged, never actually performed.
@@ -37,7 +37,7 @@ s3_client_kwargs: S3ClientKwargs = {
 }
 
 with open(
-    f"{AIRFLOW_DAG_HOME}{ROOT_FOLDER}meteo/previsions_densemble/config.json"
+    f"{DATAGOUV_DAGS_DIR}{ROOT_FOLDER}meteo/previsions_densemble/config.json"
 ) as fp:
     CONFIG = json.load(fp)
 

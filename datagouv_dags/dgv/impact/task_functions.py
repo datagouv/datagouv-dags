@@ -11,9 +11,9 @@ from datagouv import Client
 from dateutil.relativedelta import relativedelta
 
 from datagouv_dags.config import (
-    AIRFLOW_DAG_HOME,
     AIRFLOW_DAG_TMP,
     AIRFLOW_ENV,
+    DATAGOUV_DAGS_DIR,
     S3_BUCKET_DATA_PIPELINE_OPEN,
     SECRET_NOTION_KEY_IMPACT,
 )
@@ -327,7 +327,7 @@ def send_stats_to_s3():
 
 @task()
 def publish_datagouv(DAG_FOLDER):
-    with open(f"{AIRFLOW_DAG_HOME}{DAG_FOLDER}config.json") as fp:
+    with open(f"{DATAGOUV_DAGS_DIR}{DAG_FOLDER}config.json") as fp:
         data = json.load(fp)
     local_client.resource(
         dataset_id=data[AIRFLOW_ENV]["dataset_id"],
@@ -358,7 +358,7 @@ def publish_datagouv(DAG_FOLDER):
 
 @task()
 def notification(DAG_FOLDER):
-    with open(f"{AIRFLOW_DAG_HOME}{DAG_FOLDER}config.json") as fp:
+    with open(f"{DATAGOUV_DAGS_DIR}{DAG_FOLDER}config.json") as fp:
         data = json.load(fp)
     send_message(
         text=(

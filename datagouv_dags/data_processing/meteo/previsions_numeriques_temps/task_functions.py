@@ -35,7 +35,7 @@ s3_client_kwargs: S3ClientKwargs = {
 }
 TMP_FOLDER = f"{AIRFLOW_DAG_TMP}meteo_pnt/"
 LOG_PATH = f"{TMP_FOLDER}logs/"
-ROOT_FOLDER = "datagouv_dags/data_processing/"
+ROOT_FOLDER = "data_processing/"
 TIME_DEPTH_TO_KEEP = timedelta(hours=24)
 s3_folder = "pnt" if AIRFLOW_ENV == "prod" else "dev"
 

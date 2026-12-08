@@ -14,7 +14,7 @@ from airflow_client.client.api import dag_api, dag_run_api, task_instance_api
 from airflow_client.client.exceptions import NotFoundException
 from airflow_client.client.models.task_instance_response import TaskInstanceResponse
 
-from datagouv_dags.config import AIRFLOW_DAG_HOME, AIRFLOW_ENV, AIRFLOW_URL
+from datagouv_dags.config import AIRFLOW_ENV, AIRFLOW_URL, DATAGOUV_DAGS_DIR
 from datagouv_dags.utils.airflow import AirflowAPI
 from datagouv_dags.utils.tchap import send_message
 
@@ -27,7 +27,7 @@ DEFAULT_DAG_OWNERS = [
     "hadrien",
     "sylvain",
 ]
-with open(f"{AIRFLOW_DAG_HOME}datagouv_dags/meta/config.json", "r") as f:
+with open(f"{DATAGOUV_DAGS_DIR}meta/config.json", "r") as f:
     config = json.load(f)
 
 

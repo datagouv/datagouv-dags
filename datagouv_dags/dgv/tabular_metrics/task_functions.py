@@ -9,15 +9,15 @@ import pandas as pd
 from airflow.sdk import task
 
 from datagouv_dags.config import (
-    AIRFLOW_DAG_HOME,
     AIRFLOW_DAG_TMP,
+    DATAGOUV_DAGS_DIR,
     S3_BUCKET_INFRA,
 )
 from datagouv_dags.utils.filesystem import File
 from datagouv_dags.utils.postgres import PostgresClient
 from datagouv_dags.utils.s3 import S3Client, S3ClientKwargs
 
-DAG_FOLDER = "datagouv_dags/dgv/tabular_metrics/"
+DAG_FOLDER = "dgv/tabular_metrics/"
 TMP_FOLDER = f"{AIRFLOW_DAG_TMP}tabular_metrics/"
 s3_client_kwargs: S3ClientKwargs = {
     "bucket": S3_BUCKET_INFRA,
@@ -32,7 +32,7 @@ conn_name = "POSTGRES_METRIC"
 def create_tabular_metrics_tables() -> None:
     PostgresClient(conn_name).execute_sql_file(
         file=File(
-            source_path=f"{AIRFLOW_DAG_HOME}{DAG_FOLDER}sql/",
+            source_path=f"{DATAGOUV_DAGS_DIR}{DAG_FOLDER}sql/",
             source_name="create_tables.sql",
             column_order=None,
         ),

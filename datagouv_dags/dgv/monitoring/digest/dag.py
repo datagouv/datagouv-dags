@@ -20,8 +20,9 @@ from airflow.sdk import DAG
 from airflow.sdk.bases.operator import chain
 
 from datagouv_dags.config import (
-    AIRFLOW_DAG_HOME,
     AIRFLOW_ENV,
+    DATAGOUV_DAGS_DIR,
+    DATAGOUV_DAGS_ROOT,
     DATAGOUV_SECRET_API_KEY,
     DEMO_DATAGOUV_SECRET_API_KEY,
     S3_BUCKET_DATA_PIPELINE_OPEN,
@@ -90,7 +91,7 @@ with DAG(
                     task_id=f"run_notebook_and_save_to_s3_{scope}_{freq}"
                 )(
                     input_nb=(
-                        AIRFLOW_DAG_HOME
+                        DATAGOUV_DAGS_DIR
                         + DAG_FOLDER
                         + ("digest.ipynb" if scope == "general" else "digest-api.ipynb")
                     ),
@@ -104,7 +105,7 @@ with DAG(
                         "DEMO_DATAGOUV_SECRET_API_KEY": DEMO_DATAGOUV_SECRET_API_KEY,
                     },
                     parameters={
-                        "WORKING_DIR": AIRFLOW_DAG_HOME,
+                        "WORKING_DIR": DATAGOUV_DAGS_ROOT,
                         "OUTPUT_DATA_FOLDER": (
                             TMP_FOLDER + f"/digest_{freq}/{today}/output/"
                         ),

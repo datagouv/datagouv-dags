@@ -23,7 +23,7 @@ from datagouv_dags.utils.retry import simple_connection_retry
 from datagouv_dags.utils.s3 import S3Client
 from datagouv_dags.utils.tchap import send_message
 
-DAG_FOLDER = "datagouv_dags/data_processing/"
+DAG_FOLDER = "data_processing/"
 TMP_FOLDER = f"{AIRFLOW_DAG_TMP}senat/"
 S3_FOLDER = "senat_petitions/"
 FILE_NAME = "petitions.csv"

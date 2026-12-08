@@ -9,13 +9,11 @@ import pandas as pd
 import requests
 from shapely.geometry import Point, shape
 
-from datagouv_dags.config import AIRFLOW_DAG_HOME
+from datagouv_dags.config import DATAGOUV_DAGS_DIR
 from datagouv_dags.utils.datagouv import local_client
 from datagouv_dags.utils.retry import simple_connection_retry
 
-with open(
-    f"{AIRFLOW_DAG_HOME}/datagouv_dags/schema/irve/geo_utils/france_bbox.geojson"
-) as f:
+with open(f"{DATAGOUV_DAGS_DIR}schema/irve/geo_utils/france_bbox.geojson") as f:
     FRANCE_BBOXES = geojson.load(f)
 
 # Create a Polygon

@@ -58,7 +58,6 @@ jobs:
             export AIRFLOW__CORE__LOAD_EXAMPLES=False
             # Values normally provided by Airflow Variables in production.
             # Synthetic placeholders only: never put real secrets in CI.
-            export AIRFLOW_VAR_AIRFLOW_DAG_HOME="$HOME/dags/datagouv-dags/"
             export AIRFLOW_VAR_DATAGOUV_SECRET_API_KEY="test-key"
             airflow db migrate
             airflow dags list-import-errors -l
