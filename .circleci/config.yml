@@ -9,12 +9,6 @@ executors:
 jobs:
   lint:
     executor: uv
-    # mypy is invoked by name (datagouv_dags) from the pre-commit
-    # hook; the repository root (which contains the datagouv_dags/
-    # package) is on the search path via
-    # `mypy_path = $MYPY_CONFIG_FILE_DIR` (see [tool.mypy] in pyproject.toml).
-    # The checkout directory name is irrelevant: only the datagouv_dags/
-    # subdirectory matters.
     working_directory: ~/dags/datagouv-dags
     steps:
       - checkout
@@ -30,9 +24,6 @@ jobs:
 
   test:
     executor: uv
-    # pyproject.toml ([tool.pytest.ini_options].pythonpath) adds "." (the
-    # repository root, which contains the datagouv_dags/ package) to sys.path
-    # so tests can use absolute imports (datagouv_dags...).
     working_directory: ~/dags/datagouv-dags
     steps:
       - checkout
@@ -44,10 +35,6 @@ jobs:
 
   dag-imports:
     executor: uv
-    # DAGs use absolute imports (datagouv_dags...), so the repository root
-    # must be on PYTHONPATH, like in production. The DAG files themselves live
-    # in the datagouv_dags/ subdirectory, which is what Airflow uses as its
-    # DAGs folder. The checkout directory name is irrelevant.
     working_directory: ~/dags/datagouv-dags
     steps:
       - checkout
