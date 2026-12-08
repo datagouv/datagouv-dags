@@ -1,11 +1,12 @@
-# Test suites and shared pytest configuration are not DAGs. Airflow would
-# import them during DAG discovery, without running pytest's root conftest.py
-# (which sets up their imports and stubs).
-tests/
-test/
-test_*.py
-*_test.py
-conftest.py
+# Airflow standalone-imports every discovered .py file without adding the repo
+# root to sys.path. This allowlist restricts discovery in the datagouv_dags
+# package to DAG entrypoints (dag.py files). Supporting modules are then only
+# imported transitively from dag.py, which prepends the repo root to sys.path
+# before those imports run. A matching allowlist lives at the repository root
+# for when DAGS_FOLDER points at the parent directory.
+*
+!*/
+!**/dag.py
 
 # Local caches and virtualenvs must never be scanned for DAGs.
 __pycache__/

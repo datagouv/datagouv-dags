@@ -1,3 +1,17 @@
+import pathlib
+import sys
+
+sys.path.insert(
+    0,
+    str(
+        next(
+            p
+            for p in pathlib.Path(__file__).resolve().parents
+            if (p / "datagouv_dags").is_dir()
+        )
+    ),
+)
+
 # TODO: à décommissionner lorsque la recherche guidée basée sur l'API tabulaire sera jugée OK (avec drop de la db météo)
 
 
