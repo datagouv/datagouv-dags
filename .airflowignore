@@ -1,0 +1,22 @@
+# Airflow walks the DAGS_FOLDER (here the parent of this repository, e.g.
+# /var/lib/airflow/dags/) and standalone-imports every discovered .py file whose
+# content looks like a DAG, without adding the repo root to sys.path.
+#
+# This allowlist restricts discovery to DAG entrypoints (dag.py files). All the
+# supporting modules (task_functions, config, utils, ...) are then only imported
+# transitively from dag.py, which prepends the repo root to sys.path before
+# those imports run.
+*
+!*/
+!**/dag.py
+
+# Prune directories the walk must never descend into (caches, virtualenvs,
+# test suites). They are already excluded by `*`; listing them avoids walking
+# them at all, which also protects against huge or symlinked directories.
+**/__pycache__/
+**/.venv/
+**/venv/
+**/.mypy_cache/
+**/.pytest_cache/
+**/.ruff_cache/
+**/tests/

@@ -1,3 +1,8 @@
+import pathlib
+import sys
+
+sys.path.insert(0, str(next(p for p in pathlib.Path(__file__).resolve().parents if (p / "datagouv_dags").is_dir())))
+
 from collections import defaultdict
 from datetime import datetime, timedelta
 
