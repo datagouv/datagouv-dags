@@ -4,6 +4,7 @@ from typing import Any
 
 import pandas as pd
 import requests
+
 from datagouv_dags.dgv.metrics.config import DataGouvLog, MetricsConfig
 from datagouv_dags.utils.filesystem import save_list_of_dict_to_csv
 from datagouv_dags.utils.retry import simple_connection_retry

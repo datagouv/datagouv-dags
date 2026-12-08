@@ -3,6 +3,7 @@ from datetime import datetime
 
 import numpy as np
 import pandas as pd
+
 from datagouv_dags.data_processing.carburants.scripts.utils import (
     LIST_FUELS,
     create_todays_df,

@@ -3,6 +3,7 @@ from datetime import datetime, timedelta
 from airflow.providers.standard.operators.bash import BashOperator
 from airflow.providers.standard.operators.python import ShortCircuitOperator
 from airflow.sdk import DAG
+
 from datagouv_dags.data_processing.meteo.previsions_densemble.task_functions import (
     CONFIG,
     TMP_FOLDER,

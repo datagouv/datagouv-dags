@@ -2,6 +2,7 @@ from datetime import datetime, timedelta
 
 from airflow.providers.standard.operators.bash import BashOperator
 from airflow.sdk import DAG, TaskGroup
+
 from datagouv_dags.config import AIRFLOW_DAG_HOME
 from datagouv_dags.data_processing.dvf.explore.task_functions import (
     TMP_FOLDER,

@@ -3,8 +3,9 @@ import logging
 
 import psycopg2
 from airflow.sdk.bases.hook import BaseHook
-from datagouv_dags.utils.filesystem import File
 from psycopg2 import sql
+
+from datagouv_dags.utils.filesystem import File
 
 
 class PostgresClient:

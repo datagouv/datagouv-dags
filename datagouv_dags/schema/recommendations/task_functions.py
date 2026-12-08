@@ -5,6 +5,7 @@ import jsonschema
 import requests
 import yaml
 from airflow.sdk import task
+
 from datagouv_dags.config import AIRFLOW_DAG_TMP
 from datagouv_dags.utils.datagouv import local_client
 

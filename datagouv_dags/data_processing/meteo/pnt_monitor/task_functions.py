@@ -12,6 +12,7 @@ from typing import Iterable
 
 import requests
 from airflow.sdk import task
+
 from datagouv_dags.config import (
     AIRFLOW_DAG_TMP,
     S3_BUCKET_DATA_PIPELINE_OPEN,

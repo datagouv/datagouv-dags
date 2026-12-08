@@ -1,6 +1,7 @@
 """Unit tests for DvfVersion (utils/dvf_version)."""
 
 import pytest
+
 from datagouv_dags.data_processing.dvf.geoloc.utils.dvf_version import (
     DvfVersion,
 )

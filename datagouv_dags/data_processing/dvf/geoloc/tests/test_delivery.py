@@ -4,6 +4,7 @@ from datetime import date
 from typing import Literal
 
 import pytest
+
 from datagouv_dags.data_processing.dvf.geoloc.utils.delivery import (
     AprilDelivery,
     Delivery,

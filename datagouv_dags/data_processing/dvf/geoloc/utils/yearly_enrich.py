@@ -7,6 +7,7 @@ from time import sleep
 
 import numpy as np
 import pandas as pd
+
 from datagouv_dags.data_processing.dvf.geoloc.utils.dvf_version import (
     DvfVersion,
 )

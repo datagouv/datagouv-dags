@@ -6,6 +6,7 @@ from pathlib import Path
 
 import requests
 from airflow.sdk import task
+
 from datagouv_dags.config import (
     AIRFLOW_DAG_TMP,
     AIRFLOW_ENV,

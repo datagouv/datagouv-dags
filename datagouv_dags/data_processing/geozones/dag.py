@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta
 
 from airflow.sdk import DAG
+
 from datagouv_dags.data_processing.geozones.task_functions import (
     TMP_FOLDER,
     download_and_process_geozones,

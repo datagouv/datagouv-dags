@@ -1,5 +1,6 @@
 import pytest
 from bs4 import BeautifulSoup
+
 from datagouv_dags.utils.bs import require_str_attr, require_tag
 
 

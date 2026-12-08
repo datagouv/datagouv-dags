@@ -3,6 +3,7 @@ from datetime import datetime, timedelta
 from airflow.providers.standard.operators.python import ShortCircuitOperator
 from airflow.providers.standard.operators.trigger_dagrun import TriggerDagRunOperator
 from airflow.sdk import DAG
+
 from datagouv_dags.dgv.metrics.task import (
     TMP_FOLDER,
     aggregate_log,

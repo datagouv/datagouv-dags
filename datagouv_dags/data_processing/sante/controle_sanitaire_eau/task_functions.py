@@ -5,6 +5,7 @@ from zipfile import ZipFile
 
 import pandas as pd
 from airflow.sdk import task
+
 from datagouv_dags.config import (
     AIRFLOW_DAG_TMP,
     S3_BUCKET_DATA_PIPELINE_OPEN,

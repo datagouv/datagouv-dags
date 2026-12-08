@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta
 
 from airflow.sdk import DAG
+
 from datagouv_dags.data_processing.elections.aggregation.task_functions import (
     TMP_FOLDER,
     notification,

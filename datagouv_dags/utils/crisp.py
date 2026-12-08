@@ -2,6 +2,8 @@ import logging
 from typing import Any
 
 import requests
+from requests.auth import HTTPBasicAuth
+
 from datagouv_dags.config import (
     CRISP_PLUGIN_ID,
     CRISP_PLUGIN_TOKEN,
@@ -9,7 +11,6 @@ from datagouv_dags.config import (
     CRISP_USER_TOKEN,
     CRISP_WEBSITE_ID,
 )
-from requests.auth import HTTPBasicAuth
 
 # the website id is retrieved from the main crisp app: Settings > Workspace settings > Integrations
 # the plugin id and token are retrieved from https://marketplace.crisp.chat/plugins/

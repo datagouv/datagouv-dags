@@ -9,6 +9,7 @@ rolling window.
 from datetime import date
 
 import pytest
+
 from datagouv_dags.data_processing.dvf.geoloc import task_functions
 
 OCTOBER_WINDOW = [

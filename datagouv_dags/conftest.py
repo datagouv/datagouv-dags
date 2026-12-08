@@ -1,9 +1,9 @@
 """Shared pytest setup for the whole repository.
 
-Tests import DAG code as ``datagouv_dags.<...>``. The pytest
-``pythonpath`` setting (see ``[tool.pytest.ini_options]`` in ``pyproject.toml``)
-puts the repository parent on ``sys.path``, so the namespace package resolves
-without per-suite hacks.
+Tests import DAG code as ``datagouv_dags.<...>``. The ``pythonpath``
+setting (see ``[tool.pytest.ini_options]`` in ``pyproject.toml``) puts the
+repository root on ``sys.path``, where the ``datagouv_dags/`` package lives, so
+the package resolves without per-suite hacks.
 
 External dependencies and side-effecting modules are stubbed once here so that
 unit tests can import DAG modules without an Airflow runtime, network access or
@@ -17,7 +17,7 @@ import types
 from pathlib import Path
 from unittest.mock import MagicMock
 
-repo_root = Path(__file__).resolve().parent
+package_dir = Path(__file__).resolve().parent
 
 
 def _stub_module(name: str, **attrs) -> types.ModuleType:
@@ -50,7 +50,7 @@ _stub_module("airflow.utils.state", State=_fake_state)
 # --- datagouv_dags.config ---
 _stub_module(
     "datagouv_dags.config",
-    AIRFLOW_DAG_HOME=f"{repo_root.parent}/",
+    AIRFLOW_DAG_HOME=f"{package_dir.parent}/",
     AIRFLOW_DAG_TMP="/tmp/",
     AIRFLOW_ENV="dev",
     AIRFLOW_URL="http://test-airflow",

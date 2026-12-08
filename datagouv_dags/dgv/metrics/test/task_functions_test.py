@@ -62,6 +62,7 @@ def test_aggregate_metrics(tmp_path):
     import os
 
     import pandas as pd
+
     from datagouv_dags.dgv.metrics.config import MetricsConfig
     from datagouv_dags.dgv.metrics.task_functions import aggregate_metrics
 
@@ -112,6 +113,7 @@ def test_require_string():
 def test_require_string_raises_on_non_string():
     import pandas as pd
     import pytest
+
     from datagouv_dags.dgv.metrics.task_functions import require_string
 
     for value in [None, 42, pd.NA, ["a", "b"]]:
@@ -123,6 +125,7 @@ def test_require_string_raises_on_non_string():
 
 def test_get_catalog_id_mapping():
     import pandas as pd
+
     from datagouv_dags.dgv.metrics.task_functions import (
         get_catalog_id_mapping,
     )

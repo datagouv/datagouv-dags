@@ -3,8 +3,9 @@ from typing import Any
 
 import httpx
 import pytest
-from datagouv_dags.utils import datagouv_pagination
 from tenacity import stop_after_attempt, wait_none
+
+from datagouv_dags.utils import datagouv_pagination
 
 
 class FakeClient:

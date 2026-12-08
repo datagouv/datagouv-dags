@@ -4,6 +4,7 @@ from typing import TypedDict
 from airflow.providers.standard.operators.bash import BashOperator
 from airflow.providers.standard.operators.python import ShortCircuitOperator
 from airflow.sdk import DAG
+
 from datagouv_dags.data_processing.meteo.previsions_numeriques_temps.config import (
     PACKAGES,
     PackInfo,

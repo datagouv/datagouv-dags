@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta
 
 from airflow.sdk import DAG, task
+
 from datagouv_dags.config import TCHAP_ROOM_MODERATION_NOUVEAUTES
 from datagouv_dags.utils.datagouv import local_client
 from datagouv_dags.utils.tchap import send_message

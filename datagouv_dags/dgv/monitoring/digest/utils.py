@@ -2,12 +2,13 @@ import re
 from datetime import datetime
 
 import requests
+from IPython.display import HTML, display
+
 from datagouv_dags.utils.datagouv import (
     check_duplicated_orga,
     get_last_items,
     get_latest_comments,
 )
-from IPython.display import HTML, display
 
 URL_PATTERN = "https?:\/\/[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(\/[^ \n]*)?"
 

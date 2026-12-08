@@ -23,6 +23,7 @@ with it.
 from unittest.mock import MagicMock
 
 import pandas as pd
+
 from datagouv_dags.dgv.monitoring.dashboard import task_functions
 
 

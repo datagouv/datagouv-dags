@@ -11,6 +11,8 @@ from email.utils import parsedate_to_datetime
 
 import requests
 from airflow.sdk import task
+from dateutil import parser
+
 from datagouv_dags.config import (
     AIRFLOW_DAG_HOME,
     AIRFLOW_DAG_TMP,
@@ -23,7 +25,6 @@ from datagouv_dags.utils.datagouv import local_client
 from datagouv_dags.utils.filesystem import File
 from datagouv_dags.utils.s3 import S3Client
 from datagouv_dags.utils.tchap import send_message
-from dateutil import parser
 
 ROOT_FOLDER = "datagouv_dags/data_processing/"
 TMP_FOLDER = f"{AIRFLOW_DAG_TMP}meteo_ftp/"

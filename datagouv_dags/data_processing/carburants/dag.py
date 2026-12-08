@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta
 
 from airflow.sdk import DAG
+
 from datagouv_dags.data_processing.carburants.task_functions import (
     TMP_FOLDER,
     convert_utf8_files,

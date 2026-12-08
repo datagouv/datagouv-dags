@@ -8,6 +8,8 @@ import pandas as pd
 import requests
 from airflow.sdk import task
 from datagouv import Client
+from dateutil.relativedelta import relativedelta
+
 from datagouv_dags.config import (
     AIRFLOW_DAG_HOME,
     AIRFLOW_DAG_TMP,
@@ -19,7 +21,6 @@ from datagouv_dags.utils.datagouv import local_client
 from datagouv_dags.utils.filesystem import File
 from datagouv_dags.utils.s3 import S3Client
 from datagouv_dags.utils.tchap import send_message
-from dateutil.relativedelta import relativedelta
 
 TMP_FOLDER = f"{AIRFLOW_DAG_TMP}dgv_impact/"
 

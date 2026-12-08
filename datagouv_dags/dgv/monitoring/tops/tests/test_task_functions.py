@@ -7,9 +7,10 @@
 
 from datetime import datetime
 
+from pandas import DatetimeIndex
+
 from datagouv_dags.dgv.monitoring.tops import task_functions as tf
 from datagouv_dags.dgv.monitoring.tops.task_functions import get_stats
-from pandas import DatetimeIndex
 
 
 def run_get_stats(monkeypatch, days, period):

@@ -6,6 +6,8 @@ from zipfile import ZipFile
 import pandas as pd
 import requests
 from airflow.sdk import task
+from unidecode import unidecode
+
 from datagouv_dags.config import (
     AIRFLOW_DAG_HOME,
     AIRFLOW_DAG_TMP,
@@ -19,7 +21,6 @@ from datagouv_dags.utils.s3 import S3Client
 from datagouv_dags.utils.tasks import force_rebuild_requested
 from datagouv_dags.utils.tchap import send_message
 from datagouv_dags.utils.utils import MOIS_FR
-from unidecode import unidecode
 
 DAG_FOLDER = "datagouv_dags/data_processing/"
 TMP_FOLDER = f"{AIRFLOW_DAG_TMP}rna/"

@@ -6,6 +6,7 @@ import time
 
 import requests
 from airflow.sdk import Variable
+
 from datagouv_dags.config import METEO_PNT_APPLICATION_ID
 from datagouv_dags.utils.retry import simple_connection_retry
 

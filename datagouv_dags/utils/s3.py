@@ -9,11 +9,12 @@ import boto3
 import requests
 from airflow.sdk.bases.hook import BaseHook
 from botocore.config import Config
+from mypy_boto3_s3.service_resource import S3ServiceResource
+from mypy_boto3_s3.type_defs import HeadObjectOutputTypeDef
+
 from datagouv_dags.config import AIRFLOW_DAG_TMP, AIRFLOW_ENV
 from datagouv_dags.utils.filesystem import File
 from datagouv_dags.utils.retry import simple_connection_retry
-from mypy_boto3_s3.service_resource import S3ServiceResource
-from mypy_boto3_s3.type_defs import HeadObjectOutputTypeDef
 
 
 class S3ClientKwargs(TypedDict, total=False):

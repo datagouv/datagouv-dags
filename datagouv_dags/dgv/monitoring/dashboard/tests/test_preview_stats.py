@@ -10,6 +10,7 @@ stats), not on renames.
 from pathlib import Path
 
 import pytest
+
 from datagouv_dags.dgv.monitoring.dashboard import preview_stats as ps
 
 FIXTURES = Path(__file__).parent / "fixtures"

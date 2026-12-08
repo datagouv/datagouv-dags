@@ -3,6 +3,7 @@ from datetime import date
 import pandas as pd
 import requests
 from airflow.sdk import task
+from dateutil.relativedelta import relativedelta
 
 # import tweepy
 from datagouv_dags.config import (
@@ -14,7 +15,6 @@ from datagouv_dags.config import (
 )
 from datagouv_dags.utils.datagouv import create_post
 from datagouv_dags.utils.tchap import send_message
-from dateutil.relativedelta import relativedelta
 
 DATAGOUV_URL = "https://www.data.gouv.fr"
 NOW = date.today()

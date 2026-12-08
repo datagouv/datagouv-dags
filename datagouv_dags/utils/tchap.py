@@ -2,6 +2,8 @@ import logging
 import re
 
 import requests
+from markdown import markdown
+
 from datagouv_dags.config import (
     AIRFLOW_ENV,
     TCHAP_BASE_URL,
@@ -9,7 +11,6 @@ from datagouv_dags.config import (
     TCHAP_ROOM_DATAENG,
     TCHAP_ROOM_DATAENG_TEST,
 )
-from markdown import markdown
 
 # https://spec.matrix.org/unstable/client-server-api/#size-limits
 MAX_MESSAGE_LENGTH = 65536

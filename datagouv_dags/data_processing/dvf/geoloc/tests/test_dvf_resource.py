@@ -7,6 +7,7 @@ resources, parsing file names into versions, and sorting.
 """
 
 import pytest
+
 from datagouv_dags.data_processing.dvf.geoloc.utils.delivery import (
     AprilDelivery,
     OctoberDelivery,

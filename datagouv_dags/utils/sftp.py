@@ -3,11 +3,12 @@ from io import BytesIO, StringIO
 
 import paramiko
 from airflow.sdk.bases.hook import BaseHook
+from tenacity import retry_if_not_exception_type
+
 from datagouv_dags.utils.retry import (
     _simple_connection_retry,
     simple_connection_retry,
 )
-from tenacity import retry_if_not_exception_type
 
 retry_except_filenotfound = _simple_connection_retry(
     retry=retry_if_not_exception_type(FileNotFoundError)

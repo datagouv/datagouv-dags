@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pandas as pd
 from airflow.sdk import task
+
 from datagouv_dags.config import AIRFLOW_ENV
 from datagouv_dags.schema.irve.geo_utils.geo import (
     improve_geo_data_quality,

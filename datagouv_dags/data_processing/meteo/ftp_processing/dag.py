@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta
 
 from airflow.sdk import DAG
+
 from datagouv_dags.data_processing.meteo.ftp_processing.task_functions import (
     TMP_FOLDER,
     delete_replaced_s3_files,

@@ -2,6 +2,7 @@ from datetime import datetime, timedelta
 
 from airflow.providers.standard.operators.python import ShortCircuitOperator
 from airflow.sdk import DAG
+
 from datagouv_dags.data_processing.sante.controle_sanitaire_eau.task_functions import (
     TMP_FOLDER,
     check_if_modif,

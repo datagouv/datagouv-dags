@@ -10,10 +10,12 @@ jobs:
   lint:
     executor: uv
     # mypy is invoked by name (datagouv_dags) from the pre-commit
-    # hook; its parent is on the search path via
-    # `mypy_path = $MYPY_CONFIG_FILE_DIR/..` (see [tool.mypy] in pyproject.toml).
-    # The checkout must keep the package directory name and live under that parent.
-    working_directory: ~/dags/datagouv_dags
+    # hook; the repository root (which contains the datagouv_dags/
+    # package) is on the search path via
+    # `mypy_path = $MYPY_CONFIG_FILE_DIR` (see [tool.mypy] in pyproject.toml).
+    # The checkout directory name is irrelevant: only the datagouv_dags/
+    # subdirectory matters.
+    working_directory: ~/dags/datagouv-dags
     steps:
       - checkout
       - run:
@@ -28,11 +30,10 @@ jobs:
 
   test:
     executor: uv
-    # pyproject.toml ([tool.pytest.ini_options].pythonpath) adds the parent
-    # directory ("..") to sys.path so tests can use absolute imports
-    # (datagouv_dags...). The checkout must keep the package
-    # directory name and live under that parent.
-    working_directory: ~/dags/datagouv_dags
+    # pyproject.toml ([tool.pytest.ini_options].pythonpath) adds "." (the
+    # repository root, which contains the datagouv_dags/ package) to sys.path
+    # so tests can use absolute imports (datagouv_dags...).
+    working_directory: ~/dags/datagouv-dags
     steps:
       - checkout
       - run:
@@ -43,10 +44,11 @@ jobs:
 
   dag-imports:
     executor: uv
-    # DAGs use absolute imports (datagouv_dags...), so the checkout
-    # must keep the package directory name and its parent must be on PYTHONPATH,
-    # like in production where the repo is mounted under the DAGs folder.
-    working_directory: ~/dags/datagouv_dags
+    # DAGs use absolute imports (datagouv_dags...), so the repository root
+    # must be on PYTHONPATH, like in production. The DAG files themselves live
+    # in the datagouv_dags/ subdirectory, which is what Airflow uses as its
+    # DAGs folder. The checkout directory name is irrelevant.
+    working_directory: ~/dags/datagouv-dags
     steps:
       - checkout
       - run:
@@ -60,12 +62,12 @@ jobs:
             # `airflow dags list-import-errors` parses local DAGs and exits
             # non-zero as soon as at least one file fails to import.
             export AIRFLOW_HOME="$HOME/airflow"
-            export AIRFLOW__CORE__DAGS_FOLDER="$HOME/dags"
+            export AIRFLOW__CORE__DAGS_FOLDER="$HOME/dags/datagouv-dags/datagouv_dags"
             export AIRFLOW__CORE__LOAD_EXAMPLES=False
-            export PYTHONPATH="$HOME/dags${PYTHONPATH:+:$PYTHONPATH}"
+            export PYTHONPATH="$HOME/dags/datagouv-dags${PYTHONPATH:+:$PYTHONPATH}"
             # Values normally provided by Airflow Variables in production.
             # Synthetic placeholders only: never put real secrets in CI.
-            export AIRFLOW_VAR_AIRFLOW_DAG_HOME="$HOME/dags/"
+            export AIRFLOW_VAR_AIRFLOW_DAG_HOME="$HOME/dags/datagouv-dags/"
             export AIRFLOW_VAR_DATAGOUV_SECRET_API_KEY="test-key"
             airflow db migrate
             airflow dags list-import-errors -l

@@ -3,6 +3,8 @@ from datetime import datetime, timedelta
 from airflow.providers.standard.operators.python import ShortCircuitOperator
 from airflow.sdk import DAG
 from airflow.sdk.bases.operator import chain
+from dateutil.relativedelta import relativedelta
+
 from datagouv_dags.dgv.monitoring.tops.task_functions import (
     get_top,
     publish_top,
@@ -14,7 +16,6 @@ from datagouv_dags.utils.utils import (
     check_if_first_day_of_year,
     check_if_monday,
 )
-from dateutil.relativedelta import relativedelta
 
 DAG_NAME = "dgv_tops"
 S3_PATH = "tops/"

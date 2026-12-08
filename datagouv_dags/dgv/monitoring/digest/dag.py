@@ -4,6 +4,7 @@ from datetime import datetime, timedelta
 from airflow.providers.standard.operators.python import ShortCircuitOperator
 from airflow.sdk import DAG
 from airflow.sdk.bases.operator import chain
+
 from datagouv_dags.config import (
     AIRFLOW_DAG_HOME,
     AIRFLOW_ENV,

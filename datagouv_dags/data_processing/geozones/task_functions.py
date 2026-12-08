@@ -11,13 +11,14 @@ from urllib.parse import quote_plus, urlencode
 import pandas as pd
 import requests
 from airflow.sdk import task
+from shapely.geometry import shape
+
 from datagouv_dags.config import (
     AIRFLOW_DAG_TMP,
 )
 from datagouv_dags.utils.datagouv import local_client
 from datagouv_dags.utils.filesystem import File
 from datagouv_dags.utils.tchap import send_message
-from shapely.geometry import shape
 
 TMP_FOLDER = f"{AIRFLOW_DAG_TMP}geozones/"
 # same dataset id on demo (demo.data.gouv.fr) and prod (www.data.gouv.fr): only the

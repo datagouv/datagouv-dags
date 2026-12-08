@@ -3,6 +3,7 @@ import logging
 
 import pandas as pd
 import requests
+
 from datagouv_dags.config import (
     GRIST_API_URL,
     SECRET_GRIST_API_KEY,

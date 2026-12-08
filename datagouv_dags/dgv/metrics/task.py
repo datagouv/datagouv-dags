@@ -7,6 +7,9 @@ from datetime import date, datetime, timedelta
 import pandas as pd
 from airflow.sdk import task
 from airflow.task.trigger_rule import TriggerRule
+from dateutil.relativedelta import relativedelta
+from tqdm import tqdm
+
 from datagouv_dags.config import (
     AIRFLOW_DAG_TMP,
     AIRFLOW_ENV,
@@ -24,8 +27,6 @@ from datagouv_dags.utils.filesystem import File, remove_files_from_directory
 from datagouv_dags.utils.postgres import PostgresClient
 from datagouv_dags.utils.s3 import S3Client, S3ClientKwargs
 from datagouv_dags.utils.utils import get_unique_list
-from dateutil.relativedelta import relativedelta
-from tqdm import tqdm
 
 tqdm.pandas(desc="pandas progress bar", mininterval=5)
 

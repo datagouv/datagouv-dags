@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta
 
 from airflow.sdk import DAG
+
 from datagouv_dags.meta.task_functions import monitor_dags, notification
 
 with DAG(

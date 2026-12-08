@@ -4,9 +4,10 @@ import os
 import nbformat
 import papermill as pm
 from airflow.sdk import task
+from nbconvert import HTMLExporter
+
 from datagouv_dags.utils.filesystem import File
 from datagouv_dags.utils.s3 import S3Client
-from nbconvert import HTMLExporter
 
 
 @task()

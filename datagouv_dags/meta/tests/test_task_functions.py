@@ -11,6 +11,7 @@ quirk, see Python-Markdown issue #845).
 import re
 
 import markdown
+
 from datagouv_dags.meta import task_functions as tf
 
 

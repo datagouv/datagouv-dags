@@ -13,6 +13,7 @@ from datetime import datetime
 from unittest.mock import MagicMock, patch
 
 import pytest
+
 from datagouv_dags.data_processing.meteo.pnt_monitor import (
     task_functions,
 )

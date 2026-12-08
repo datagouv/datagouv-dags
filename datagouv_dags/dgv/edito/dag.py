@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta
 
 from airflow.sdk import DAG
+
 from datagouv_dags.dgv.edito.task_functions import (
     create_edito_post,
     notification,

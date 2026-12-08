@@ -17,16 +17,17 @@ import pytz
 import requests
 import yaml
 from airflow.sdk import task
+from feedgen.feed import FeedGenerator
+from git import Git, Repo
+from table_schema_to_markdown import convert_source, sources_to_markdown
+from unidecode import unidecode
+
 from datagouv_dags.schema.utils.consolidation import comparer_versions
 from datagouv_dags.schema.utils.jsonschema import jsonschema_to_markdown
 from datagouv_dags.utils.datagouv import demo_client, prod_client
 from datagouv_dags.utils.filesystem import File
 from datagouv_dags.utils.retry import simple_connection_retry
 from datagouv_dags.utils.tchap import send_message
-from feedgen.feed import FeedGenerator
-from git import Git, Repo
-from table_schema_to_markdown import convert_source, sources_to_markdown
-from unidecode import unidecode
 
 ERRORS_REPORT: list[Any] = []
 SCHEMA_INFOS: dict[str, Any] = {}

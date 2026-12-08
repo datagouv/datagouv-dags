@@ -1,4 +1,5 @@
 import pandas as pd
+
 from datagouv_dags.config import (
     AIRFLOW_DAG_HOME,
 )

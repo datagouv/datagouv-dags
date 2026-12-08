@@ -6,6 +6,7 @@ from datetime import datetime, timedelta
 
 import pandas as pd
 from airflow.sdk import task
+
 from datagouv_dags.config import (
     AIRFLOW_DAG_HOME,
     AIRFLOW_DAG_TMP,

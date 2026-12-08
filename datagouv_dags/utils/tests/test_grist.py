@@ -1,5 +1,6 @@
 import pytest
 import requests
+
 from datagouv_dags.utils.grist import handle_grist_error
 
 

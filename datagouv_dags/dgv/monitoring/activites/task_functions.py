@@ -6,6 +6,9 @@ from time import sleep
 
 import requests
 from airflow.sdk import task
+from langdetect import LangDetectException, detect
+from unidecode import unidecode
+
 from datagouv_dags.config import (
     TCHAP_ROOM_ACTIVITES,
     TCHAP_ROOM_DATAENG,
@@ -22,8 +25,6 @@ from datagouv_dags.utils.datagouv import (
 )
 from datagouv_dags.utils.tchap import send_message
 from datagouv_dags.utils.utils import check_if_monday, time_is_between
-from langdetect import LangDetectException, detect
-from unidecode import unidecode
 
 DAG_NAME = "dgv_notification_activite"
 

@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta
 
 from airflow.sdk import DAG
+
 from datagouv_dags.utils.tasks import clean_up_folder
 from datagouv_dags.verticales.culture.task_functions import (
     TMP_FOLDER,

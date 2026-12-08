@@ -5,6 +5,7 @@ from typing import Any
 import dateutil
 import requests
 from datagouv import Client
+
 from datagouv_dags.config import (
     AIRFLOW_ENV,
     DATAGOUV_SECRET_API_KEY,

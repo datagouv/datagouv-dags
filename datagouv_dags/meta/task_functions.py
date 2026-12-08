@@ -13,6 +13,7 @@ from airflow.utils.state import State
 from airflow_client.client.api import dag_api, dag_run_api, task_instance_api
 from airflow_client.client.exceptions import NotFoundException
 from airflow_client.client.models.task_instance_response import TaskInstanceResponse
+
 from datagouv_dags.config import AIRFLOW_DAG_HOME, AIRFLOW_ENV, AIRFLOW_URL
 from datagouv_dags.utils.airflow import AirflowAPI
 from datagouv_dags.utils.tchap import send_message

@@ -20,6 +20,8 @@ import requests
 import yaml
 from airflow.sdk import task
 from datagouv import Dataset
+from tqdm import tqdm
+
 from datagouv_dags.config import S3_BUCKET_DATA_PIPELINE_OPEN
 from datagouv_dags.utils.datagouv import (
     ORGA_REFERENCE,
@@ -31,7 +33,6 @@ from datagouv_dags.utils.format import human_size
 from datagouv_dags.utils.retry import simple_connection_retry
 from datagouv_dags.utils.s3 import S3Client
 from datagouv_dags.utils.tchap import send_message
-from tqdm import tqdm
 
 pd.set_option("display.max_columns", None)
 tqdm.pandas(desc="pandas progress bar", mininterval=30)

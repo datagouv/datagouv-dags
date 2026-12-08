@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta
 
 from airflow.sdk import DAG
+
 from datagouv_dags.data_processing.meteo.stats_meteo.task_functions import (
     TMP_FOLDER,
     gather_meteo_stats,

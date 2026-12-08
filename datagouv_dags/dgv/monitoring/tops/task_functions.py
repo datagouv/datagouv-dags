@@ -4,6 +4,8 @@ from datetime import datetime
 import pandas as pd
 import requests
 from airflow.sdk import task
+from dateutil.relativedelta import relativedelta
+
 from datagouv_dags.config import (
     # TCHAP_ROOM_MODERATION_NOUVEAUTES,
     S3_BUCKET_DATA_PIPELINE_OPEN,
@@ -12,7 +14,6 @@ from datagouv_dags.utils.datagouv import DATAGOUV_MATOMO_ID
 
 # from datagouv_dags.utils.tchap import send_message
 from datagouv_dags.utils.s3 import S3Client
-from dateutil.relativedelta import relativedelta
 
 BASE_URL = "https://stats.data.gouv.fr/index.php"
 

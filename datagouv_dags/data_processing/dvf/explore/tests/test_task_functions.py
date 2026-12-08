@@ -1,4 +1,5 @@
 import pandas as pd
+
 from datagouv_dags.data_processing.dvf.explore.task_functions import (
     add_communes_plm,
     build_types_bien,

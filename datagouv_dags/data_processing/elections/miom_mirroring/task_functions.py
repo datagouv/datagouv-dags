@@ -8,6 +8,7 @@ import pandas as pd
 import requests
 from airflow.sdk import task
 from bs4 import BeautifulSoup
+
 from datagouv_dags.config import (
     AIRFLOW_DAG_HOME,
     AIRFLOW_DAG_TMP,

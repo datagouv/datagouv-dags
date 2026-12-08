@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta
 
 from airflow.sdk import DAG
+
 from datagouv_dags.dgv.tabular_metrics.task_functions import (
     TMP_FOLDER,
     create_tabular_metrics_tables,

@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta
 
 from airflow.sdk import DAG, task
+
 from datagouv_dags.dgv.monitoring.dashboard.preview_stats import (
     download_exports,
     get_preview_stats,

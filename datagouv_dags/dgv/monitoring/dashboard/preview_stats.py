@@ -7,6 +7,7 @@ from urllib.parse import urlparse
 
 import pandas as pd
 from airflow.sdk import task
+
 from datagouv_dags.config import AIRFLOW_DAG_TMP
 from datagouv_dags.dgv.monitoring.dashboard.task_functions import DAG_NAME
 from datagouv_dags.utils.filesystem import File
