@@ -315,6 +315,31 @@ def get_hvd_category_from_tags(tags):
     )
 
 
+def get_hvd_categories_from_tags(tags: str) -> list[str]:
+    """Return the HVD category slugs carried by a comma-separated tags string.
+
+    HVD categories may need to be derived from granular HVD categories in the future.
+    """
+    return [tag for tag in tags.split(",") if tag in HVD_CATEGORIES]
+
+
+def get_certified_organization_ids() -> set[str]:
+    """Return the ids of organizations carrying the ``certified`` badge."""
+    df_organizations = pd.read_csv(
+        "https://www.data.gouv.fr/api/1/datasets/r/b7bbfedc-2448-4135-a6c7-104548d396e7",
+        sep=";",
+        usecols=["id", "badges"],
+    )
+    return set(
+        df_organizations["id"].loc[
+            df_organizations["badges"]
+            .fillna("")
+            .str.split(",")
+            .apply(lambda badges: "certified" in badges)
+        ]
+    )
+
+
 def fetch_contact_point(
     url: str,
     get: Callable = RequestRetry.get,
@@ -353,7 +378,88 @@ def fetch_contact_point(
     return contact_point if isinstance(contact_point, dict) else {}
 
 
-def dataservice_information(dataset_id, df_dataservices, df_resources):
+def sort_dataservices_by_relevance(
+    dataservices: pd.DataFrame,
+    dataset_categories: list[str] | None = None,
+    dataset_org_id: str | None = None,
+    certified_organization_ids: set[str] | None = None,
+) -> pd.DataFrame:
+    """Order dataservices linked to an HVD dataset by relevance.
+
+    The most relevant dataservice comes first. Ranking keys, in decreasing
+    priority:
+
+    - the dataservice is published by the dataset's producer (same
+      ``organization_id``),
+    - the dataservice is published by a certified organization,
+    - the dataservice carries an HVD category of the dataset in its tags,
+    - the dataservice has the ``hvd`` tag.
+
+    Ties keep their initial order (stable sort), so the result stays
+    deterministic — the initial order is the data.gouv export order.
+
+    The last key (the ``hvd`` tag) only breaks ties *between* dataservices. It
+    does not count as a "signal" for the no-signal decision of
+    ``dataservice_information``: a service carrying only the ``hvd`` tag (no
+    category match, not the producer, not certified) still prefers the dataset's
+    own WMS/WFS resources or the generic tabular API over it.
+    """
+    categories = set(dataset_categories or [])
+    certified = certified_organization_ids or set()
+    tags = dataservices["tags"].fillna("")
+    return dataservices.assign(
+        _category_match=tags.str.split(",").apply(
+            lambda service_tags: bool(set(service_tags) & categories)
+        ),
+        _is_producer=dataservices["organization_id"].map(
+            lambda org_id: org_id == dataset_org_id
+        ),
+        _is_certified_org=dataservices["organization_id"].map(
+            lambda org_id: org_id in certified
+        ),
+        _has_hvd_tag=tags.str.split(",").apply(
+            lambda service_tags: "hvd" in service_tags
+        ),
+    ).sort_values(
+        by=["_is_producer", "_is_certified_org", "_category_match", "_has_hvd_tag"],
+        ascending=[False, False, False, False],
+        kind="mergesort",
+    )
+
+
+def find_wms_wfs_resource(
+    dataset_resources: pd.DataFrame,
+) -> tuple[pd.Series | None, str | None]:
+    """Return a dataset's first WMS/WFS resource as ``(row, endpoint_description)``.
+
+    Returns ``(None, None)`` when the dataset has none.
+
+    These are the dataset's own WMS/WFS endpoints: resources that expose a
+    service (``request=getcapabilities``, ``wms``/``wfs`` URL or format), i.e.
+    a dataservice published in the dataset's resources. Two passes preserve
+    the historical preference: a resource whose URL looks like a WMS/WFS
+    endpoint (``request=getcapabilities`` or a ``wms``/``wfs`` suffix), then a
+    resource whose ``format`` is WMS/WFS.
+    """
+    for _, row in dataset_resources.iterrows():
+        url = row["url"]
+        if "request=getcapabilities" in url.lower() or url.endswith(("wms", "wfs")):
+            return row, url
+    for _, row in dataset_resources.iterrows():
+        if row["format"] in ["ogc:wms", "ogc:wfs", "wms", "wfs"]:
+            return row, ""
+    return None, None
+
+
+def dataservice_information(
+    dataset_id: str,
+    df_dataservices: pd.DataFrame,
+    df_resources: pd.DataFrame,
+    dataset_categories: list[str] | None = None,
+    dataset_org_id: str | None = None,
+    certified_organization_ids: set[str] | None = None,
+    get: Callable = RequestRetry.get,
+) -> tuple[str | None, str | None, str | None, str | None, str | None]:
     """Get the dataservice information from a dataset_id.
 
     Returns the following fields:
@@ -362,64 +468,82 @@ def dataservice_information(dataset_id, df_dataservices, df_resources):
         - endpoint_description_datagouv
         - api_web_datagouv
         - contact_point_datagouv
+
+    When several dataservices are linked to the dataset, the most relevant one
+    is preferred (the dataset producer, then a certified organization, then an
+    HVD category match) — see ``sort_dataservices_by_relevance``. The
+    ``hvd`` tag only breaks ties *between* dataservices: it does not make a
+    dataservice signal-carrying. A linked dataservice matching none of the
+    first three keys is considered no-signal: the dataset's own WMS/WFS
+    resources and the generic tabular API are preferred over it, and the best
+    ranked no-signal service is only kept as a last resort so the dataset never
+    ends up without an API.
     """
     dataservices = df_dataservices.loc[
         df_dataservices["datasets"].str.contains(dataset_id)
     ]
-    # Skip tabular for now
-    if len(dataservices.loc[dataservices["id"] != API_TABULAIRE_ID]):
+    # The dataset's own WMS/WFS resources are real endpoints, preferred over a
+    # no-signal dataservice (see the ranking note above).
+    wms_wfs_resource = find_wms_wfs_resource(
+        df_resources.loc[df_resources["dataset.id"] == dataset_id]
+    )
+    # Skip the tabular API for now (it is the generic fallback, see below)
+    specific_dataservices = dataservices.loc[dataservices["id"] != API_TABULAIRE_ID]
+    if len(specific_dataservices):
+        ranked = sort_dataservices_by_relevance(
+            specific_dataservices,
+            dataset_categories=dataset_categories,
+            dataset_org_id=dataset_org_id,
+            certified_organization_ids=certified_organization_ids,
+        )
+        best = ranked.iloc[0]
+        best_is_relevant = bool(
+            best["_category_match"] or best["_is_producer"] or best["_is_certified_org"]
+        )
+        has_better_fallback = (
+            dataservices["id"] == API_TABULAIRE_ID
+        ).any() or wms_wfs_resource[0] is not None
+        # Keep the best-ranked service unless it is no-signal and a better
+        # fallback (the generic tabular API or a WMS/WFS resource) exists.
+        if best_is_relevant or not has_better_fallback:
+            contact_point = fetch_contact_point(
+                f"https://www.data.gouv.fr/api/1/dataservices/{best['id']}/",
+                get=get,
+            )
+            return (
+                best["title"],
+                best["base_api_url"],
+                best["machine_documentation_url"],
+                best["url"],
+                contact_point.get("name"),
+            )
+    # Only no-signal dataservices are linked: prefer the dataset's own WMS/WFS
+    # resources (below), then the generic tabular API (further below).
+    row, endpoint_description = wms_wfs_resource
+    if row is not None and endpoint_description is not None:
         contact_point = fetch_contact_point(
-            f"https://www.data.gouv.fr/api/1/dataservices/{dataservices.iloc[0]['id']}/"
+            f"https://www.data.gouv.fr/api/1/datasets/{dataset_id}/",
+            get=get,
         )
         return (
-            dataservices.iloc[0]["title"],
-            dataservices.iloc[0]["base_api_url"],
-            dataservices.iloc[0]["machine_documentation_url"],
-            dataservices.iloc[0]["url"],
+            row["title"],
+            row["url"],
+            endpoint_description,
+            row["dataset.url"] + "#/resources/" + row["id"],
             contact_point.get("name"),
         )
-    # coming here means no dataservice is linked to this dataset
-    dataset_resources = df_resources.loc[df_resources["dataset.id"] == dataset_id]
-    # we loop twice because if we can match the first condition somewhere in the dataset
-    # we like it better than the fallback condition (for the endpoint description)
-    for _, row in dataset_resources.iterrows():
-        # We return the first one matching
-        url = row["url"]
-        if "request=getcapabilities" in url.lower() or url.endswith(("wms", "wfs")):
-            # "fake" resources that are actually dataservices
-            contact_point = fetch_contact_point(
-                f"https://www.data.gouv.fr/api/1/datasets/{dataset_id}/"
-            )
-            return (
-                row["title"],
-                url,
-                url,
-                row["dataset.url"] + "#/resources/" + row["id"],
-                contact_point.get("name"),
-            )
-    for _, row in dataset_resources.iterrows():
-        url = row["url"]
-        if row["format"] in ["ogc:wms", "ogc:wfs", "wms", "wfs"]:
-            contact_point = fetch_contact_point(
-                f"https://www.data.gouv.fr/api/1/datasets/{dataset_id}/"
-            )
-            return (
-                row["title"],
-                url,
-                "",
-                row["dataset.url"] + "#/resources/" + row["id"],
-                contact_point.get("name"),
-            )
     # Fallback on tabular if available
     if len(dataservices):
+        tabular = dataservices.loc[dataservices["id"] == API_TABULAIRE_ID].iloc[0]
         contact_point = fetch_contact_point(
-            f"https://www.data.gouv.fr/api/1/dataservices/{dataservices.iloc[0]['id']}/"
+            f"https://www.data.gouv.fr/api/1/dataservices/{tabular['id']}/",
+            get=get,
         )
         return (
-            dataservices.iloc[0]["title"],
-            dataservices.iloc[0]["base_api_url"],
-            dataservices.iloc[0]["machine_documentation_url"],
-            dataservices.iloc[0]["url"],
+            tabular["title"],
+            tabular["base_api_url"],
+            tabular["machine_documentation_url"],
+            tabular["url"],
             contact_point.get("name"),
         )
     return None, None, None, None, None
@@ -436,6 +560,7 @@ def build_df_for_grist():
             "url",
             "title",
             "organization",
+            "organization_id",
             "resources_count",
             "tags",
             "license",
@@ -459,8 +584,11 @@ def build_df_for_grist():
             "base_api_url",
             "url",
             "title",
+            "tags",
+            "organization_id",
         ],
     ).dropna(subset="datasets")
+    certified_organization_ids = get_certified_organization_ids()
     df_datasets["hvd_category"] = df_datasets["tags"].apply(get_hvd_category_from_tags)
     df_datasets.rename({"license": "license_datagouv"}, axis=1, inplace=True)
     logging.info("Processing...")
@@ -471,10 +599,18 @@ def build_df_for_grist():
         df_datasets["api_web_datagouv"],
         df_datasets["contact_point_datagouv"],
     ) = zip(
-        *df_datasets["id"].apply(
-            lambda _id: dataservice_information(
-                _id, df_dataservices=df_dataservices, df_resources=df_resources
-            )
+        *df_datasets.apply(
+            lambda row: dataservice_information(
+                row["id"],
+                df_dataservices=df_dataservices,
+                df_resources=df_resources,
+                dataset_categories=get_hvd_categories_from_tags(row["tags"])
+                if isinstance(row["tags"], str)
+                else [],
+                dataset_org_id=row["organization_id"],
+                certified_organization_ids=certified_organization_ids,
+            ),
+            axis=1,
         )
     )
     df_datasets.to_csv(TMP_FOLDER + "fresh_hvd_metadata.csv", index=False, sep=";")
