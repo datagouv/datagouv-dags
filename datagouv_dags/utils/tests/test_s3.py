@@ -192,8 +192,26 @@ def test_send_from_url_streams_and_requests_stream_true():
 
     client.send_from_url("https://varnish.example/x.csv", "dir/x.csv", session=session)
 
-    assert session.calls == [("https://varnish.example/x.csv", {"stream": True})]
+    assert session.calls == [
+        ("https://varnish.example/x.csv", {"stream": True, "timeout": (5, 30)})
+    ]
     client.bucket.upload_fileobj.assert_called_once()
+
+
+def test_send_from_url_forwards_custom_timeout():
+    session = _FakeStreamingSession(b"payload")
+    client = _build_client_for_url()
+
+    client.send_from_url(
+        "https://varnish.example/x.csv",
+        "x.csv",
+        session=session,
+        timeout=(2, 10),
+    )
+
+    assert session.calls == [
+        ("https://varnish.example/x.csv", {"stream": True, "timeout": (2, 10)})
+    ]
 
 
 def test_send_from_url_sets_public_acl_when_requested():
@@ -222,5 +240,7 @@ def test_send_from_url_uses_default_requests_when_no_session():
     finally:
         s3.requests.get = original_get
 
-    get_mock.assert_called_once_with("https://varnish.example/x.csv", stream=True)
+    get_mock.assert_called_once_with(
+        "https://varnish.example/x.csv", stream=True, timeout=(5, 30)
+    )
     client.bucket.upload_fileobj.assert_called_once()
