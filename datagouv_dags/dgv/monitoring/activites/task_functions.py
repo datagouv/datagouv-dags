@@ -4,6 +4,7 @@ from datetime import time as dtime
 from difflib import SequenceMatcher
 from time import sleep
 
+import frictionless
 import requests
 from airflow.sdk import task
 from langdetect import LangDetectException, detect
@@ -288,10 +289,14 @@ def format_schema_resource_message(
     validata_url: str | None,
     is_valid: bool,
     structured_publication: bool,
+    is_external: bool = False,
 ) -> str:
+    schema_display = (
+        f"{schema_name} (schéma externe)" if is_external else schema_name
+    )
     message = (
         "📣 Nouvelle ressource déclarée appartenant au schéma "
-        f"**{schema_name}** {orga}: \n\n - [Lien vers le jeu de donnée]({dataset['page']})"
+        f"**{schema_display}** {orga}: \n\n - [Lien vers le jeu de donnée]({dataset['page']})"
     )
     if schema_type == "tableschema":
         if is_valid:
@@ -301,6 +306,33 @@ def format_schema_resource_message(
     if structured_publication:
         message += "\n - Made with the structured publication 😎"
     return message
+
+
+def get_external_schema_title(url: str | None) -> str:
+    """Title (or id) read from an external schema declared by URL on a resource.
+
+    An external schema is declared on a resource with only a ``url`` (udata
+    leaves ``name`` and ``version`` null when the schema is not listed in
+    schema.data.gouv.fr). The schema document is parsed with frictionless.
+    Its ``title`` is preferred; if the document has no title, its ``name`` is
+    used, explicitly flagged as a technical name. It returns:
+
+    - "sans nom ni url" when no URL is provided,
+    - "impossible à récupérer ou à lire" when the document can neither be
+      fetched nor parsed,
+    - "sans titre" when the document carries neither title nor name.
+    """
+    if not url:
+        return "sans nom ni url"
+    try:
+        schema = frictionless.Schema(url)
+    except Exception:
+        return "impossible à récupérer ou à lire"
+    if schema.title:
+        return schema.title
+    if schema.name:
+        return f"{schema.name} (nom technique)"
+    return "sans titre"
 
 
 def parse_resource_if_schema(
@@ -321,8 +353,21 @@ def parse_resource_if_schema(
             resource,
             dataset["extras"].get("publish_source", ""),
         )
-        if not schema_name:
+        is_external = False
+        if schema_name:
+            # Schema found in the schema.data.gouv.fr catalog: display the
+            # catalog title.
+            pass
+        elif resource["schema"].get("name"):
+            # Schema not in the catalog but carrying the standard udata name:
+            # display that name.
             schema_name = resource["schema"]["name"]
+            is_external = True
+        else:
+            # Schema declared by URL only: read its title from the external
+            # schema document.
+            schema_name = get_external_schema_title(resource["schema"].get("url"))
+            is_external = True
         send_message(
             format_schema_resource_message(
                 schema_name,
@@ -332,6 +377,7 @@ def parse_resource_if_schema(
                 validata_url,
                 is_valid,
                 structured_publication,
+                is_external=is_external,
             ),
             TCHAP_ROOM_DATAENG,
         )

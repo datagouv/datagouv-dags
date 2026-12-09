@@ -7,10 +7,12 @@ Datasets published through the structured publication flow carry
 publication" badge to the Tchap message.
 """
 
+import frictionless
 import requests
 
 from datagouv_dags.dgv.monitoring.activites.task_functions import (
     format_schema_resource_message,
+    get_external_schema_title,
     parse_resource_if_schema,
     parse_schema_catalog,
 )
@@ -136,3 +138,112 @@ def test_parse_resource_if_schema_no_badge_for_new_dataset(monkeypatch):
     )
     assert "Made with" not in messages[0]
     assert "[Ressource valide]" in messages[0]
+
+
+class _FrictionlessSchema:
+    def __init__(self, url, *args, **kwargs):
+        self.title = "Part des femmes parmi les entrepreneurs individuels"
+        self.name = "part-des-femmes-entrepreneurs-individuels-par-activite"
+
+
+def test_parse_resource_if_schema_external_schema_without_name(monkeypatch):
+    monkeypatch.setattr(requests, "get", _valid_get)
+    monkeypatch.setattr(frictionless, "Schema", _FrictionlessSchema)
+    messages = []
+    monkeypatch.setattr(
+        "datagouv_dags.dgv.monitoring.activites.task_functions.send_message",
+        lambda text, room: messages.append(text),
+    )
+    resource = _resource()
+    resource["schema"] = {
+        "name": None,
+        "url": "https://datapublic.ai/schemas/part-des-femmes.schema.json",
+        "version": None,
+    }
+    assert parse_resource_if_schema(
+        _catalog(), resource, _dataset("data.gouv.fr:new"), "(Utilisateur Test)"
+    )
+    assert (
+        "**Part des femmes parmi les entrepreneurs individuels (schéma externe)**"
+        in messages[0]
+    )
+    assert "**None**" not in messages[0]
+
+
+def test_get_external_schema_title(monkeypatch):
+    monkeypatch.setattr(frictionless, "Schema", _FrictionlessSchema)
+    url = "https://datapublic.ai/schemas/part-des-femmes.schema.json"
+    assert get_external_schema_title(url) == (
+        "Part des femmes parmi les entrepreneurs individuels"
+    )
+
+
+def test_get_external_schema_title_missing_title(monkeypatch):
+    class _NoTitle(_FrictionlessSchema):
+        def __init__(self, url, *args, **kwargs):
+            self.title = None
+            self.name = "part-des-femmes-entrepreneurs-individuels-par-activite"
+
+    monkeypatch.setattr(frictionless, "Schema", _NoTitle)
+    assert get_external_schema_title("https://example.org/schema.json") == (
+        "part-des-femmes-entrepreneurs-individuels-par-activite (nom technique)"
+    )
+
+
+def test_get_external_schema_title_no_name_or_title(monkeypatch):
+    class _BarelyIdentified(_FrictionlessSchema):
+        def __init__(self, url, *args, **kwargs):
+            self.title = None
+            self.name = None
+
+    monkeypatch.setattr(frictionless, "Schema", _BarelyIdentified)
+    assert get_external_schema_title("https://example.org/schema.json") == "sans titre"
+
+
+def test_get_external_schema_title_fetch_error(monkeypatch):
+    class _Broken(_FrictionlessSchema):
+        def __init__(self, url, *args, **kwargs):
+            raise frictionless.FrictionlessException("cannot retrieve")
+
+    monkeypatch.setattr(frictionless, "Schema", _Broken)
+    assert get_external_schema_title("https://example.org/schema.json") == (
+        "impossible à récupérer ou à lire"
+    )
+
+
+def test_get_external_schema_title_no_url():
+    assert get_external_schema_title(None) == "sans nom ni url"
+    assert get_external_schema_title("") == "sans nom ni url"
+
+
+def test_parse_resource_if_schema_udata_name_not_in_catalog(monkeypatch):
+    monkeypatch.setattr(requests, "get", _valid_get)
+    messages = []
+    monkeypatch.setattr(
+        "datagouv_dags.dgv.monitoring.activites.task_functions.send_message",
+        lambda text, room: messages.append(text),
+    )
+    resource = _resource()
+    resource["schema"] = {
+        "name": "datapublic/part-des-femmes",
+        "url": "https://datapublic.ai/schemas/part-des-femmes.schema.json",
+        "version": "1.0",
+    }
+    assert parse_resource_if_schema(
+        _catalog(), resource, _dataset("data.gouv.fr:new"), "(Utilisateur Test)"
+    )
+    assert "**datapublic/part-des-femmes (schéma externe)**" in messages[0]
+
+
+def test_parse_resource_if_schema_catalog_schema_not_external(monkeypatch):
+    monkeypatch.setattr(requests, "get", _valid_get)
+    messages = []
+    monkeypatch.setattr(
+        "datagouv_dags.dgv.monitoring.activites.task_functions.send_message",
+        lambda text, room: messages.append(text),
+    )
+    assert parse_resource_if_schema(
+        _catalog(), _resource(), _dataset("data.gouv.fr:new"), "(Organisation Test)"
+    )
+    assert "**Schema Example**" in messages[0]
+    assert "schéma externe" not in messages[0]
