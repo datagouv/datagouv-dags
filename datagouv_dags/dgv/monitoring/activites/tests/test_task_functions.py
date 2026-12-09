@@ -87,7 +87,7 @@ def test_parse_schema_catalog_returns_none_for_unknown_schema(monkeypatch):
 def test_format_message_adds_structured_badge():
     message = format_schema_resource_message(
         "Schema Example",
-        "(Organisation Test)",
+        "Organisation Test",
         _dataset("data.gouv.fr:structured"),
         "tableschema",
         "https://validata.fr/table-schema?input=url",
@@ -121,7 +121,7 @@ def test_parse_resource_if_schema_sends_structured_badge(monkeypatch):
         _catalog(),
         _resource(),
         _dataset("data.gouv.fr:structured"),
-        "(Organisation Test)",
+        "Organisation Test",
     )
     assert "Made with the structured publication" in messages[0]
 
@@ -134,7 +134,7 @@ def test_parse_resource_if_schema_no_badge_for_new_dataset(monkeypatch):
         lambda text, room: messages.append(text),
     )
     assert parse_resource_if_schema(
-        _catalog(), _resource(), _dataset("data.gouv.fr:new"), "(Organisation Test)"
+        _catalog(), _resource(), _dataset("data.gouv.fr:new"), "Organisation Test"
     )
     assert "Made with" not in messages[0]
     assert "[Ressource valide]" in messages[0]
@@ -161,20 +161,22 @@ def test_parse_resource_if_schema_external_schema_without_name(monkeypatch):
         "version": None,
     }
     assert parse_resource_if_schema(
-        _catalog(), resource, _dataset("data.gouv.fr:new"), "(Utilisateur Test)"
+        _catalog(), resource, _dataset("data.gouv.fr:new"), "Utilisateur Test"
     )
     assert (
-        "**Part des femmes parmi les entrepreneurs individuels (schéma externe)**"
+        "**Part des femmes parmi les entrepreneurs individuels**"
         in messages[0]
     )
     assert "**None**" not in messages[0]
+    assert "(schéma externe, Utilisateur Test)" in messages[0]
 
 
 def test_get_external_schema_title(monkeypatch):
     monkeypatch.setattr(frictionless, "Schema", _FrictionlessSchema)
     url = "https://datapublic.ai/schemas/part-des-femmes.schema.json"
     assert get_external_schema_title(url) == (
-        "Part des femmes parmi les entrepreneurs individuels"
+        "Part des femmes parmi les entrepreneurs individuels",
+        False,
     )
 
 
@@ -186,7 +188,8 @@ def test_get_external_schema_title_missing_title(monkeypatch):
 
     monkeypatch.setattr(frictionless, "Schema", _NoTitle)
     assert get_external_schema_title("https://example.org/schema.json") == (
-        "part-des-femmes-entrepreneurs-individuels-par-activite (nom technique)"
+        "part-des-femmes-entrepreneurs-individuels-par-activite",
+        True,
     )
 
 
@@ -197,7 +200,10 @@ def test_get_external_schema_title_no_name_or_title(monkeypatch):
             self.name = None
 
     monkeypatch.setattr(frictionless, "Schema", _BarelyIdentified)
-    assert get_external_schema_title("https://example.org/schema.json") == "sans titre"
+    assert get_external_schema_title("https://example.org/schema.json") == (
+        "sans titre",
+        False,
+    )
 
 
 def test_get_external_schema_title_fetch_error(monkeypatch):
@@ -207,13 +213,14 @@ def test_get_external_schema_title_fetch_error(monkeypatch):
 
     monkeypatch.setattr(frictionless, "Schema", _Broken)
     assert get_external_schema_title("https://example.org/schema.json") == (
-        "impossible à récupérer ou à lire"
+        "impossible à récupérer ou à lire",
+        False,
     )
 
 
 def test_get_external_schema_title_no_url():
-    assert get_external_schema_title(None) == "sans nom ni url"
-    assert get_external_schema_title("") == "sans nom ni url"
+    assert get_external_schema_title(None) == ("sans nom ni url", False)
+    assert get_external_schema_title("") == ("sans nom ni url", False)
 
 
 def test_parse_resource_if_schema_udata_name_not_in_catalog(monkeypatch):
@@ -230,9 +237,10 @@ def test_parse_resource_if_schema_udata_name_not_in_catalog(monkeypatch):
         "version": "1.0",
     }
     assert parse_resource_if_schema(
-        _catalog(), resource, _dataset("data.gouv.fr:new"), "(Utilisateur Test)"
+        _catalog(), resource, _dataset("data.gouv.fr:new"), "Utilisateur Test"
     )
-    assert "**datapublic/part-des-femmes (schéma externe)**" in messages[0]
+    assert "**datapublic/part-des-femmes**" in messages[0]
+    assert "(schéma externe, Utilisateur Test)" in messages[0]
 
 
 def test_parse_resource_if_schema_catalog_schema_not_external(monkeypatch):
@@ -243,7 +251,7 @@ def test_parse_resource_if_schema_catalog_schema_not_external(monkeypatch):
         lambda text, room: messages.append(text),
     )
     assert parse_resource_if_schema(
-        _catalog(), _resource(), _dataset("data.gouv.fr:new"), "(Organisation Test)"
+        _catalog(), _resource(), _dataset("data.gouv.fr:new"), "Organisation Test"
     )
     assert "**Schema Example**" in messages[0]
     assert "schéma externe" not in messages[0]
