@@ -128,7 +128,15 @@ ignore_missing_imports = true
 # All warnings are promoted to errors so any deprecation (e.g. pandas setting
 # an item of incompatible dtype) fails the run in CI and locally instead of
 # being silently logged.
-addopts = "--import-mode=importlib -W error"
+addopts = "--import-mode=importlib"
+# Errors for warnings, except invalid escape sequences: stringcase 1.2.0 (a
+# dependency of frictionless) warns on Python >= 3.12 and would fail the run on
+# first import in CI. See https://github.com/okuninishishi/python-stringcase/issues/22.
+# The ignore must come after "error": warning filters are prepended.
+filterwarnings = [
+    "error",
+    "ignore:invalid escape sequence:SyntaxWarning",
+]
 # The datagouv_dags package lives in a subdirectory of the repository root:
 # the repo root must be importable for `from datagouv_dags... import ...`.
 pythonpath = ["."]
