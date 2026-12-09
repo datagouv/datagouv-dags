@@ -207,6 +207,7 @@ def is_file_available(url: str, meteo_client) -> bool:
     r = meteo_client.get(
         url,
         headers={"Range": "bytes=1024-2047"},
+        timeout=(30, 300),
     )
     if r.status_code == 404:
         logging.warning(f"Not available yet, skipping. URL is: {url}")
@@ -267,6 +268,7 @@ def send_files_to_s3(model: str, pack: str, grid: str, **context) -> None:
             destination_file_path=s3_path,
             session=meteo_client,
             is_public=True,
+            timeout=(30, 300),
         )
         uploaded.append(s3_path)
     for p in my_packages:

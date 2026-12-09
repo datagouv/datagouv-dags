@@ -41,7 +41,7 @@ def _task_passthrough(fn=None, **kwargs):
 
 # --- Airflow runtime ---
 _stub_module("airflow")
-_stub_module("airflow.sdk", task=_task_passthrough)
+_stub_module("airflow.sdk", task=_task_passthrough, Variable=MagicMock())
 _stub_module("airflow.sdk.definitions")
 _fake_state = type("State", (), {"SUCCESS": "success", "FAILED": "failed"})
 _stub_module("airflow.utils", state=None)
@@ -57,6 +57,7 @@ _stub_module(
     AIRFLOW_URL="http://test-airflow",
     DATAGOUV_SECRET_API_KEY="test-key",
     DEMO_DATAGOUV_SECRET_API_KEY="test-demo-key",
+    METEO_PNT_APPLICATION_ID="test-meteo-id",
     S3_BUCKET_DATA_PIPELINE="test-bucket",
     S3_BUCKET_DATA_PIPELINE_OPEN="test-open-bucket",
     S3_BUCKET_PNT="test-pnt-bucket",

@@ -436,7 +436,7 @@ class S3Client:
         *,
         session: requests.Session | None = None,
         is_public: bool = False,
-        timeout: tuple[float, float] = (5, 30),
+        timeout: tuple[float, float] = (30, 300),
     ) -> None:
         # to upload a file from an URL without having to download, save and send
         _req = session or requests

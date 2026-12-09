@@ -193,7 +193,7 @@ def test_send_from_url_streams_and_requests_stream_true():
     client.send_from_url("https://varnish.example/x.csv", "dir/x.csv", session=session)
 
     assert session.calls == [
-        ("https://varnish.example/x.csv", {"stream": True, "timeout": (5, 30)})
+        ("https://varnish.example/x.csv", {"stream": True, "timeout": (30, 300)})
     ]
     client.bucket.upload_fileobj.assert_called_once()
 
@@ -241,6 +241,6 @@ def test_send_from_url_uses_default_requests_when_no_session():
         s3.requests.get = original_get
 
     get_mock.assert_called_once_with(
-        "https://varnish.example/x.csv", stream=True, timeout=(5, 30)
+        "https://varnish.example/x.csv", stream=True, timeout=(30, 300)
     )
     client.bucket.upload_fileobj.assert_called_once()
