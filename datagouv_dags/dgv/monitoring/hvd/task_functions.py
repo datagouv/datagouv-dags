@@ -326,7 +326,7 @@ def get_hvd_categories_from_tags(tags: str) -> list[str]:
 def get_certified_organization_ids() -> set[str]:
     """Return the ids of organizations carrying the ``certified`` badge."""
     df_organizations = pd.read_csv(
-        "https://www.data.gouv.fr/organizations.csv",
+        "https://www.data.gouv.fr/api/1/datasets/r/b7bbfedc-2448-4135-a6c7-104548d396e7",
         sep=";",
         usecols=["id", "badges"],
     )
