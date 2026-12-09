@@ -163,10 +163,7 @@ def test_parse_resource_if_schema_external_schema_without_name(monkeypatch):
     assert parse_resource_if_schema(
         _catalog(), resource, _dataset("data.gouv.fr:new"), "Utilisateur Test"
     )
-    assert (
-        "**Part des femmes parmi les entrepreneurs individuels**"
-        in messages[0]
-    )
+    assert "**Part des femmes parmi les entrepreneurs individuels**" in messages[0]
     assert "**None**" not in messages[0]
     assert "(schéma externe, Utilisateur Test)" in messages[0]
 

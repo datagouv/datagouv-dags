@@ -317,19 +317,22 @@ def format_schema_resource_message(
 
 
 def get_external_schema_title(url: str | None) -> tuple[str, bool]:
-    """Title (or id) read from an external schema declared by URL on a resource.
+    """Label (and whether it is a technical name) of an external schema.
 
     An external schema is declared on a resource with only a ``url`` (udata
     leaves ``name`` and ``version`` null when the schema is not listed in
     schema.data.gouv.fr). The schema document is parsed with frictionless.
-    Its ``title`` is preferred; if the document has no title, its ``name`` is
-    returned, flagged as a technical name (second element of the tuple).
+    Its ``title`` is preferred; the ``name`` is used only when the document
+    has no title.
 
     Returns:
-    - ("sans nom ni url", False) when no URL is provided,
-    - ("impossible à récupérer ou à lire", False) when the document can
-      neither be fetched nor parsed,
-    - ("sans titre", False) when the document carries neither title nor name.
+        A ``(label, is_technical_name)`` tuple: ``is_technical_name`` is True
+        only when ``label`` is the schema ``name`` (the document has no
+        title). Possible ``label`` values:
+    - "sans nom ni url" when no URL is provided,
+    - "impossible à récupérer ou à lire" when the document can neither be
+      fetched nor parsed,
+    - "sans titre" when the document carries neither title nor name.
     """
     if not url:
         return "sans nom ni url", False
