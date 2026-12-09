@@ -19,14 +19,18 @@ def test_is_file_available_returns_false_on_404():
     meteo_client = MagicMock()
     meteo_client.get.return_value.status_code = 404
 
-    assert task_functions.is_file_available("https://mf.example/x", meteo_client) is False
+    assert (
+        task_functions.is_file_available("https://mf.example/x", meteo_client) is False
+    )
 
 
 def test_is_file_available_returns_true_on_200():
     meteo_client = MagicMock()
     meteo_client.get.return_value.status_code = 200
 
-    assert task_functions.is_file_available("https://mf.example/x", meteo_client) is True
+    assert (
+        task_functions.is_file_available("https://mf.example/x", meteo_client) is True
+    )
 
 
 def test_is_file_available_raises_on_other_status():

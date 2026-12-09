@@ -49,7 +49,7 @@ def create_dag(model: str, pack: str, grid: str, infos: PackInfo):
         schedule="*/3 * * * *",
         start_date=datetime(2024, 6, 1),
         catchup=False,
-        dagrun_timeout=timedelta(minutes=600),
+        dagrun_timeout=timedelta(minutes=180),
         tags=["data_processing", "meteo", "pnt", model],
         # runs can run in parallel, safeguards ensure they won't interfere
         max_active_runs=2,
