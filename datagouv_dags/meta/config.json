@@ -27,11 +27,6 @@
             "hadrien"
         ]
     },
-    "data_processing_postgres_meteo": {
-        "exclude": [
-            "hadrien"
-        ]
-    },
     "data_processing_carburants": true,
     "data_processing_rna": true,
     "data_processing_senat_petitions": true,

@@ -26,11 +26,10 @@ from datagouv_dags.utils.filesystem import File
 from datagouv_dags.utils.s3 import S3Client
 from datagouv_dags.utils.tchap import send_message
 
-ROOT_FOLDER = "data_processing/"
 TMP_FOLDER = f"{AIRFLOW_DAG_TMP}meteo_ftp/"
 s3_folder = "data/synchro_ftp/"
 bucket = "meteofrance"
-with open(f"{DATAGOUV_DAGS_DIR}{ROOT_FOLDER}meteo/config.json") as fp:
+with open(f"{DATAGOUV_DAGS_DIR}data_processing/meteo/ftp_processing/config.json") as fp:
     config = json.load(fp)
 hooks = ["latest", "previous"]
 
