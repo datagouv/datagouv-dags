@@ -517,8 +517,8 @@ def dataservice_information(
                 best["url"],
                 contact_point.get("name"),
             )
-        # Only no-signal dataservices are linked: prefer the dataset's own WMS/WFS
-        # resources (below), then the generic tabular API (further below).
+    # Only no-signal dataservices are linked: prefer the dataset's own WMS/WFS
+    # resources (below), then the generic tabular API (further below).
     row, endpoint_description = wms_wfs_resource
     if row is not None and endpoint_description is not None:
         contact_point = fetch_contact_point(
