@@ -436,10 +436,11 @@ class S3Client:
         *,
         session: requests.Session | None = None,
         is_public: bool = False,
+        timeout: tuple[float, float] = (30, 300),
     ) -> None:
         # to upload a file from an URL without having to download, save and send
         _req = session or requests
-        with _req.get(url, stream=True) as response:
+        with _req.get(url, stream=True, timeout=timeout) as response:
             response.raise_for_status()
             logging.info("⬆️ Stream-sending " + url)
             logging.info(f"to {self.bucket.name}/{destination_file_path}")
