@@ -204,7 +204,7 @@ def parse_api(
     api_url: str,
 ) -> pd.DataFrame:
     fields = (
-        "id,title,slug,page,organization,owner,private,"
+        "id,title,slug,page,organization,owner,private,archived,"
         "resources{schema,url,id,title,last_modified,created_at,"
         "extras{check:headers:content-type,check:available}}"
     )
@@ -227,7 +227,11 @@ def parse_api(
         all_datasets = tmp
     arr = []
     for dataset in all_datasets:
-        if dataset["id"] in ignored_datasets or dataset.get("private"):
+        if (
+            dataset["id"] in ignored_datasets
+            or dataset.get("private")
+            or dataset.get("archived")
+        ):
             continue
         for res in dataset["resources"]:
             if "format=csv" in res["url"]:
