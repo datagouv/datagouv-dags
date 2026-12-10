@@ -135,7 +135,7 @@ pythonpath = ["."]
 # Only these directories are collected by a bare `pytest`. Add any new test
 # directory here (e.g. schema/ if tests are added under schema/), otherwise it
 # will be silently ignored.
-testpaths = ["datagouv_dags/data_processing", "datagouv_dags/dgv", "datagouv_dags/utils", "datagouv_dags/meta"]
+testpaths = ["datagouv_dags/data_processing", "datagouv_dags/dgv", "datagouv_dags/meta", "datagouv_dags/schema", "datagouv_dags/utils"]
 
 # Ruff configuration — the single source of truth for linting rules.
 # It is read both by the pre-commit hook (`ruff-check`) and by the CLI

@@ -92,6 +92,7 @@ _stub_module(
     "datagouv_dags.utils.datagouv",
     DATAGOUV_MATOMO_ID="test-matomo-id",
     SPAM_WORDS=[],
+    ORGA_REFERENCE="test-orga",
     VALIDATA_BASE_URL="https://api.validata.etalab.studio/",
     check_duplicated_orga=MagicMock(),
     demo_client=MagicMock(),

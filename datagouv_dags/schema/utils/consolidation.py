@@ -8,7 +8,7 @@ import time
 from datetime import date, datetime, timedelta
 from json import JSONDecodeError
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, Callable, Iterable, Literal
 from urllib.parse import quote
 
 import chardet
@@ -198,36 +198,30 @@ def add_schema_default_config(
         yaml.dump(config_dict, outfile, default_flow_style=False)
 
 
-# API parsing to get resources infos based on schema metadata, tags and search keywords
-def parse_api(
-    url: str,
-    api_url: str,
-) -> pd.DataFrame:
-    fields = (
-        "id,title,slug,page,organization,owner,private,"
-        "resources{schema,url,id,title,last_modified,created_at,"
-        "extras{check:headers:content-type,check:available}}"
-    )
-    all_datasets = local_client.get_all_from_api_query(
-        url, mask=f"data{{{fields}}}" if "api/2" not in url else None
-    )
-    # when using api/2, the resources are not directly accessible, so we use api/1 to get them
-    if "api/2" in url:
-        session = requests.Session()
-        session.headers.update({"X-fields": fields})
-        tmp = []
-        for d in all_datasets:
-            r = session.get(api_url + f"datasets/{d['id']}/")
-            if r.status_code in [404, 410]:
-                # skipping private and deleted datasets
-                continue
-            r.raise_for_status()
-            tmp.append(r.json())
-        session.close()
-        all_datasets = tmp
+def resources_from_datasets(
+    datasets: Iterable[dict],
+    ignored_datasets: Iterable[str],
+) -> list[dict]:
+    """Build the consolidation resource rows from a list of dataset dicts.
+
+    Datasets that are ignored, private or archived are excluded, as well as
+    resources that cannot be parsed for consolidation.
+
+    Args:
+        datasets: the dataset dicts as returned by the data.gouv API.
+        ignored_datasets: dataset ids to always exclude.
+
+    Returns:
+        A list of resource rows (one dict per resource).
+    """
+    ignored_datasets = set(ignored_datasets)
     arr = []
-    for dataset in all_datasets:
-        if dataset["id"] in ignored_datasets or dataset.get("private"):
+    for dataset in datasets:
+        if (
+            dataset["id"] in ignored_datasets
+            or dataset.get("private")
+            or dataset.get("archived")
+        ):
             continue
         for res in dataset["resources"]:
             if "format=csv" in res["url"]:
@@ -284,8 +278,62 @@ def parse_api(
                     )
                     obj["is_orga"] = bool(dataset["organization"])
             arr.append(obj)
-    df = pd.DataFrame(arr)
-    return df
+    return arr
+
+
+def fetch_dataset_details(
+    dataset_summaries: Iterable[dict],
+    fetch_dataset: Callable[[str], dict | None],
+) -> list[dict]:
+    """Fetch the details of each dataset, skipping the ones that could not be fetched.
+
+    Args:
+        dataset_summaries: the dataset dicts from a search listing (api/2).
+        fetch_dataset: resolves a dataset id to its full dataset dict, or
+            returns ``None`` when it cannot be fetched (e.g. when deleted).
+
+    Returns:
+        The list of successfully fetched dataset dicts.
+    """
+    datasets = []
+    for summary in dataset_summaries:
+        dataset = fetch_dataset(summary["id"])
+        if dataset is not None:
+            datasets.append(dataset)
+    return datasets
+
+
+# API parsing to get resources infos based on schema metadata, tags and search keywords
+def parse_api(
+    url: str,
+    api_url: str,
+) -> pd.DataFrame:
+    fields = (
+        "id,title,slug,page,organization,owner,private,archived,"
+        "resources{schema,url,id,title,last_modified,created_at,"
+        "extras{check:headers:content-type,check:available}}"
+    )
+    all_datasets = local_client.get_all_from_api_query(
+        url, mask=f"data{{{fields}}}" if "api/2" not in url else None
+    )
+    # when using api/2, the resources are not directly accessible, so we use api/1 to get them
+    if "api/2" in url:
+        session = requests.Session()
+        session.headers.update({"X-fields": fields})
+
+        def _fetch_dataset(dataset_id: str) -> dict | None:
+            r = session.get(api_url + f"datasets/{dataset_id}/")
+            if r.status_code in [404, 410]:
+                # skipping deleted datasets
+                return None
+            r.raise_for_status()
+            return r.json()
+
+        try:
+            all_datasets = fetch_dataset_details(all_datasets, _fetch_dataset)
+        finally:
+            session.close()
+    return pd.DataFrame(resources_from_datasets(all_datasets, ignored_datasets))
 
 
 # Make the validation report based on the resource url, the resource API-url,
