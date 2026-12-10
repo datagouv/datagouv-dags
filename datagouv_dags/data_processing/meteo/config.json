@@ -235,7 +235,7 @@
         "table_name": "reanalyses_comephore"
     },
     "BASE/INFOS_POSTES": {
-        "source_pattern": "(?P<ID>[^_]+)_(?P<DEP>[^_]+)_(?P<COMMUNE>[^_]+).pdf",
+        "source_pattern": "(?P<ID>[^_]+)_(?P<DEP>[^_]+)_(?P<COMMUNE>.+)\\.pdf$",
         "name_template": "Departement_{DEP}_station_{ID}_commune_{COMMUNE}",
         "doc_pattern": null,
         "description_template": "Fiche d'informations sur la station {ID}, commune de {COMMUNE}",
@@ -246,7 +246,7 @@
         "table_name": null
     },
     "BASE/INFOS_POSTES_COMP": {
-        "source_pattern": "(?P<ID>[^_]+)_(?P<DEP>[^_]+)_(?P<COMMUNE>[^_]+).pdf",
+        "source_pattern": "(?P<ID>[^_]+)_(?P<DEP>[^_]+)_(?P<COMMUNE>.+)\\.pdf$",
         "name_template": "Departement_{DEP}_station_{ID}_commune_{COMMUNE}",
         "doc_pattern": null,
         "description_template": "Fiche d'informations sur la station {ID}, commune de {COMMUNE}",
