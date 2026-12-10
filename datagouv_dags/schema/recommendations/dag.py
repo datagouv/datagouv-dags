@@ -68,6 +68,8 @@ with DAG(
                 " && git pull --rebase origin main"
                 " && git push origin main"
             ),
+            retries=3,
+            retry_delay=timedelta(minutes=5),
         )
         >> clean_up_folder(TMP_FOLDER)
     )
