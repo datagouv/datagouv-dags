@@ -39,14 +39,8 @@ def _dataset(
     }
 
 
-class FakeClient:
-    """Stub of the data.gouv client exposing the paginated query used by parse_api."""
-
-    def __init__(self, datasets):
-        self.datasets = list(datasets)
-
-    def get_all_from_api_query(self, url, mask=None):
-        return iter(self.datasets)
+def _resource_ids(resources: list[dict]) -> list[str]:
+    return [resource["resource_id"] for resource in resources]
 
 
 class FakeResponse:
@@ -63,7 +57,7 @@ class FakeResponse:
 
 
 class FakeSearchSession:
-    """Stub of requests.Session used on the api/2 path: serves datasets by id."""
+    """Stub of requests.Session replacing the api/2 fetch of dataset details."""
 
     def __init__(self, datasets_by_id):
         self.headers = {}
@@ -81,33 +75,69 @@ class FakeSearchSession:
         self.closed = True
 
 
-def test_parse_api_skips_archived_datasets(monkeypatch):
+def test_resources_from_datasets_skips_archived_datasets():
     active = _dataset("active-dataset", archived=False)
     archived = _dataset("archived-dataset", archived=True)
 
-    monkeypatch.setattr(consolidation, "local_client", FakeClient([archived, active]))
+    resources = consolidation.resources_from_datasets([archived, active], [])
 
-    df = consolidation.parse_api("api/1/datasets/?schema=foo", "https://data.gouv.fr/api/1/")
-
-    assert list(df["dataset_id"]) == ["active-dataset"]
+    assert _resource_ids(resources) == ["resource-active-dataset"]
 
 
-def test_parse_api_skips_private_datasets(monkeypatch):
+def test_resources_from_datasets_skips_private_datasets():
     active = _dataset("active-dataset", archived=False)
     private = _dataset("private-dataset", archived=False, private=True)
 
-    monkeypatch.setattr(consolidation, "local_client", FakeClient([private, active]))
+    resources = consolidation.resources_from_datasets([private, active], [])
 
-    df = consolidation.parse_api("api/1/datasets/?schema=foo", "https://data.gouv.fr/api/1/")
-
-    assert list(df["dataset_id"]) == ["active-dataset"]
+    assert _resource_ids(resources) == ["resource-active-dataset"]
 
 
-def test_parse_api_skips_deleted_datasets_on_api2(monkeypatch):
+def test_resources_from_datasets_skips_ignored_datasets():
+    active = _dataset("active-dataset", archived=False)
+    ignored = _dataset("ignored-dataset", archived=False)
+
+    resources = consolidation.resources_from_datasets(
+        [ignored, active], ignored_datasets=["ignored-dataset"]
+    )
+
+    assert _resource_ids(resources) == ["resource-active-dataset"]
+
+
+def test_resources_from_datasets_builds_resource_rows():
+    dataset = _dataset("active-dataset", archived=False, with_orga=True)
+
+    resources = consolidation.resources_from_datasets([dataset], [])
+
+    assert len(resources) == 1
+    assert resources[0]["dataset_id"] == "active-dataset"
+    assert resources[0]["resource_id"] == "resource-active-dataset"
+    assert resources[0]["resource_extension"] == "csv"
+    assert resources[0]["is_orga"] is True
+    assert resources[0]["organization_or_owner"] == "an-organization"
+    assert resources[0]["error_type"] is None
+
+
+def test_fetch_dataset_details_skips_deleted_datasets():
+    active = _dataset("active-dataset", archived=False)
+
+    summaries = [{"id": "deleted-dataset"}, {"id": "active-dataset"}]
+    datasets = consolidation.fetch_dataset_details(
+        summaries, lambda dataset_id: active if dataset_id == "active-dataset" else None
+    )
+
+    assert [d["id"] for d in datasets] == ["active-dataset"]
+
+
+def test_parse_api_fetches_details_then_builds_resources(monkeypatch):
     active = _dataset("active-dataset", archived=False)
     deleted = _dataset("deleted-dataset", archived=False)
 
-    monkeypatch.setattr(consolidation, "local_client", FakeClient([deleted, active]))
+    class FakeClient:
+        def get_all_from_api_query(self, url, mask=None):
+            return iter([{"id": d["id"]} for d in [deleted, active]])
+
+    monkeypatch.setattr(consolidation, "local_client", FakeClient())
     fake_session = FakeSearchSession([active])
     monkeypatch.setattr(consolidation.requests, "Session", lambda: fake_session)
 
