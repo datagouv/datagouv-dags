@@ -35,11 +35,6 @@
     "data_processing_carburants": true,
     "data_processing_rna": true,
     "data_processing_senat_petitions": true,
-    "data_processing_stats_meteo": {
-        "exclude": [
-            "hadrien"
-        ]
-    },
     "dgv_administrateur": true,
     "dgv_bizdev": true,
     "dgv_digests": true,
