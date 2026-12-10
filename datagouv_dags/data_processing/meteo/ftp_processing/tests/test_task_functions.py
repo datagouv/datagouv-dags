@@ -73,9 +73,7 @@ def test_build_resource_title_uses_pattern():
         "data/synchro_ftp/",
         MagicMock(),
     )
-    assert resource_name == (
-        "Departement_20_station_20107001_commune_CAP_CORSE"
-    )
+    assert resource_name == ("Departement_20_station_20107001_commune_CAP_CORSE")
     assert description == (
         "Fiche d'informations sur la station 20107001, commune de CAP_CORSE"
     )
