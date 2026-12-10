@@ -4,6 +4,7 @@ from datetime import time as dtime
 from difflib import SequenceMatcher
 from time import sleep
 
+import frictionless
 import requests
 from airflow.sdk import task
 from langdetect import LangDetectException, detect
@@ -226,10 +227,10 @@ def get_organization(data: dict) -> str:
     orga = ""
     if data.get("organization") is not None:
         if "name" in data["organization"]:
-            orga = f"(Organisation {data['organization']['name']})"
+            orga = f"Organisation {data['organization']['name']}"
     if data.get("owner") is not None:
         if "first_name" in data["owner"]:
-            orga = f"(Utilisateur {data['owner']['first_name']} {data['owner']['last_name']})"
+            orga = f"Utilisateur {data['owner']['first_name']} {data['owner']['last_name']}"
     return orga
 
 
@@ -243,9 +244,10 @@ def schema_suspicion(catalog: dict, resource: dict, orga: str):
             best_score = score
             schema_title = schema
     if best_score > 0.6:
+        orga_display = f" ({orga})" if orga else ""
         message = (
             "📣 Nouveau jeu de donnée suspecté d'appartenir au schéma "
-            f"**{schema_title}** {orga}: \n - [{resource['name']}]({resource['page']})"
+            f"**{schema_title}**{orga_display}: \n - [{resource['name']}]({resource['page']})"
         )
         send_message(message, TCHAP_ROOM_DATAENG)
 
@@ -288,10 +290,21 @@ def format_schema_resource_message(
     validata_url: str | None,
     is_valid: bool,
     structured_publication: bool,
+    is_external: bool = False,
+    is_technical_name: bool = False,
 ) -> str:
+    annotations = []
+    if is_external:
+        annotations.append("schéma externe")
+    if is_technical_name:
+        annotations.append("nom technique")
+    if orga:
+        annotations.append(orga)
+    context = f" ({', '.join(annotations)})" if annotations else ""
     message = (
         "📣 Nouvelle ressource déclarée appartenant au schéma "
-        f"**{schema_name}** {orga}: \n\n - [Lien vers le jeu de donnée]({dataset['page']})"
+        f"**{schema_name}**{context}: \n\n"
+        f" - [Lien vers le jeu de donnée]({dataset['page']})"
     )
     if schema_type == "tableschema":
         if is_valid:
@@ -301,6 +314,37 @@ def format_schema_resource_message(
     if structured_publication:
         message += "\n - Made with the structured publication 😎"
     return message
+
+
+def get_external_schema_title(url: str | None) -> tuple[str, bool]:
+    """Label (and whether it is a technical name) of an external schema.
+
+    An external schema is declared on a resource with only a ``url`` (udata
+    leaves ``name`` and ``version`` null when the schema is not listed in
+    schema.data.gouv.fr). The schema document is parsed with frictionless.
+    Its ``title`` is preferred; the ``name`` is used only when the document
+    has no title.
+
+    Returns:
+        A ``(label, is_technical_name)`` tuple: ``is_technical_name`` is True
+        only when ``label`` is the schema ``name`` (the document has no
+        title). Possible ``label`` values:
+    - "sans nom ni url" when no URL is provided,
+    - "impossible à récupérer ou à lire" when the document can neither be
+      fetched nor parsed,
+    - "sans titre" when the document carries neither title nor name.
+    """
+    if not url:
+        return "sans nom ni url", False
+    try:
+        schema = frictionless.Schema(url)
+    except Exception:
+        return "impossible à récupérer ou à lire", False
+    if schema.title:
+        return schema.title, False
+    if schema.name:
+        return schema.name, True
+    return "sans titre", False
 
 
 def parse_resource_if_schema(
@@ -321,8 +365,24 @@ def parse_resource_if_schema(
             resource,
             dataset["extras"].get("publish_source", ""),
         )
-        if not schema_name:
+        is_external = False
+        is_technical_name = False
+        if schema_name:
+            # Schema found in the schema.data.gouv.fr catalog: display the
+            # catalog title.
+            pass
+        elif resource["schema"].get("name"):
+            # Schema not in the catalog but carrying the standard udata name:
+            # display that name.
             schema_name = resource["schema"]["name"]
+            is_external = True
+        else:
+            # Schema declared by URL only: read its title from the external
+            # schema document.
+            schema_name, is_technical_name = get_external_schema_title(
+                resource["schema"].get("url")
+            )
+            is_external = True
         send_message(
             format_schema_resource_message(
                 schema_name,
@@ -332,6 +392,8 @@ def parse_resource_if_schema(
                 validata_url,
                 is_valid,
                 structured_publication,
+                is_external=is_external,
+                is_technical_name=is_technical_name,
             ),
             TCHAP_ROOM_DATAENG,
         )
