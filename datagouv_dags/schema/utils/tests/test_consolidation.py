@@ -141,7 +141,9 @@ def test_parse_api_fetches_details_then_builds_resources(monkeypatch):
     fake_session = FakeSearchSession([active])
     monkeypatch.setattr(consolidation.requests, "Session", lambda: fake_session)
 
-    df = consolidation.parse_api("api/2/datasets/search/?q=foo", "https://data.gouv.fr/api/1/")
+    df = consolidation.parse_api(
+        "api/2/datasets/search/?q=foo", "https://data.gouv.fr/api/1/"
+    )
 
     assert fake_session.closed
     assert list(df["dataset_id"]) == ["active-dataset"]
