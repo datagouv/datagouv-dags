@@ -62,9 +62,36 @@ jobs:
             airflow db migrate
             airflow dags list-import-errors -l
 
+  airflow-constraints:
+    executor: uv
+    working_directory: ~/dags/datagouv-dags
+    steps:
+      - checkout
+      - run:
+          name: Check that uv.lock follows Airflow's official constraints
+          command: |
+            # Pure standard library: no project deps needed.
+            python3 scripts/check-airflow-constraints.py
+
+  # `airflow apiserver` crashes at startup on pydantic drift (see issue below).
+  # https://github.com/datagouv/data-engineering-stack/issues/90
+  apiserver-boot:
+    executor: uv
+    working_directory: ~/dags/datagouv-dags
+    steps:
+      - checkout
+      - run:
+          name: Install dependencies
+          command: uv sync --locked --no-dev
+      - run:
+          name: Boot Airflow's API server and generate the OpenAPI spec
+          command: uv run --no-sync python3 scripts/check-apiserver-boot.py
+
 workflows:
   check:
     jobs:
       - lint
       - test
       - dag-imports
+      - airflow-constraints
+      - apiserver-boot
