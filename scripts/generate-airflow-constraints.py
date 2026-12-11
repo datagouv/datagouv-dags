@@ -137,7 +137,9 @@ def download_constraints(version: str) -> str:
     try:
         return urllib.request.urlopen(url, timeout=30).read().decode("utf-8")
     except Exception as exc:  # pragma: no cover - network
-        raise SystemExit(f"error: could not download Airflow constraints ({url}): {exc}")
+        raise SystemExit(
+            f"error: could not download Airflow constraints ({url}): {exc}"
+        )
 
 
 def main() -> int:
