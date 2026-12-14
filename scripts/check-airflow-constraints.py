@@ -192,7 +192,11 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     deviations = [
-        (versions[node].split("==", 1)[0], versions[node].split("==", 1)[1], constraints[node])
+        (
+            versions[node].split("==", 1)[0],
+            versions[node].split("==", 1)[1],
+            constraints[node],
+        )
         for node in sorted(direct)
         if versions.get(node)
         and node in constraints
