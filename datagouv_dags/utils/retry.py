@@ -79,7 +79,7 @@ class TransientHTTPError(Exception):
 
 def is_retryable_transient(exc: BaseException) -> bool:
     """Whether ``exc`` is worth retrying (transport error or transient HTTP response)."""
-    #? this syntax checks if exc is an instance of any the classes listed in the tuple
+    # ? this syntax checks if exc is an instance of any the classes listed in the tuple
     return isinstance(exc, (requests.RequestException, TransientHTTPError))
 
 
