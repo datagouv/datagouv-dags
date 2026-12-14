@@ -30,6 +30,9 @@ from datagouv_dags.dgv.monitoring.dashboard import task_functions
 def _run_gather_and_upload(tmp_path, monkeypatch):
     """Drive the real ``gather_and_upload`` and return the generated CSV."""
     monkeypatch.setattr(task_functions, "TMP_FOLDER", str(tmp_path) + "/")
+    # The real S3Client reads an Airflow connection (BaseHook.get_connection),
+    # which is unavailable in tests: neutralize the upload step.
+    monkeypatch.setattr(task_functions, "S3Client", MagicMock())
 
     months = ["2026-01", "2026-02", "2026-03"]
     tickets = {"all": [2, 3, 4], "hs": [0, 1, 1], "spam": [0, 0, 0]}

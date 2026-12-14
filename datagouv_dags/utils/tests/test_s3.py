@@ -1,48 +1,19 @@
 """Unit tests for utils.s3 S3Client (real module, mocked boto3 paginator).
 
-The conftest stubs ``datagouv_dags.utils.s3`` so that DAG modules
-stay importable without credentials. Here we import the *real* module to test
-the paginator logic, then restore the stub so the rest of the test suite is
-unaffected.
+``datagouv_dags.utils.s3`` is imported for real: ``airflow.sdk.bases.hook``
+resolves against the real Airflow runtime, and the paginator/HTTP primitives
+are mocked here. ``S3Client.__init__`` is skipped via ``__new__`` (it needs an
+Airflow connection), so the methods under test only touch ``self.client`` and
+``self.bucket``.
 """
 
-import importlib
 import io
-import sys
-import types  # noqa: E402
 from unittest.mock import MagicMock
 
 import pytest
 from urllib3.response import HTTPResponse
 
-S3_MODULE = "datagouv_dags.utils.s3"
-
-
-def _load_real_s3():
-    _airflow_bases = sys.modules.get("airflow.sdk.bases")
-    _airflow_bases_hook = sys.modules.get("airflow.sdk.bases.hook")
-    original = sys.modules[S3_MODULE]
-    try:
-        sys.modules["airflow.sdk.bases"] = types.ModuleType("airflow.sdk.bases")
-        hook = types.ModuleType("airflow.sdk.bases.hook")
-        hook.BaseHook = MagicMock()
-        sys.modules["airflow.sdk.bases.hook"] = hook
-        sys.modules.pop(S3_MODULE, None)
-        module = importlib.import_module(S3_MODULE)
-    finally:
-        if _airflow_bases is None:
-            sys.modules.pop("airflow.sdk.bases", None)
-        else:
-            sys.modules["airflow.sdk.bases"] = _airflow_bases
-        if _airflow_bases_hook is None:
-            sys.modules.pop("airflow.sdk.bases.hook", None)
-        else:
-            sys.modules["airflow.sdk.bases.hook"] = _airflow_bases_hook
-        sys.modules[S3_MODULE] = original
-    return module
-
-
-s3 = _load_real_s3()
+import datagouv_dags.utils.s3 as s3
 
 
 def _build_client_with_pages(pages):
