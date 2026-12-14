@@ -33,7 +33,12 @@ def _simple_connection_retry(
 simple_connection_retry = _simple_connection_retry()
 
 
-def retry_on(predicate: Callable[[BaseException], bool]):
+def retry_on(
+    predicate: Callable[[BaseException], bool],
+    *,
+    attempts: int = 5,
+    wait=wait_exponential(multiplier=10, max=60),
+):
     """Build a retry decorator that retries when ``predicate`` says so.
 
     The predicate is called with each exception raised by the wrapped function;
@@ -43,15 +48,38 @@ def retry_on(predicate: Callable[[BaseException], bool]):
 
     Args:
         predicate: callable taking an exception and returning whether to retry.
+        attempts: max number of attempts before giving up (defaults to 5).
+        wait: callable returning the seconds to sleep between attempts
+            (defaults to exponential backoff).
 
     Returns:
         A tenacity retry decorator with the shared connection-retry settings.
     """
-    return _simple_connection_retry(retry=retry_if_exception(predicate))
+    return _simple_connection_retry(
+        attempts=attempts, retry=retry_if_exception(predicate), wait=wait
+    )
 
 
 # Status codes that generally deserve a retry (transient / server-side).
-TRANSIENT_STATUS_CODES = frozenset({429, 500, 502, 503, 504})
+TRANSIENT_STATUS_CODES = frozenset({408, 429, 500, 502, 503, 504})
+
+
+class TransientHTTPError(Exception):
+    """A response that deserves a retry (transient status or anti-bot block)."""
+
+    def __init__(self, response: requests.Response, message: str | None = None):
+        self.response = response
+        self.status_code = response.status_code
+        super().__init__(
+            message
+            or f"Transient HTTP error {response.status_code} for {response.url}: "
+            f"{response.text[:200]}"
+        )
+
+
+def is_retryable_transient(exc: BaseException) -> bool:
+    """Whether ``exc`` is worth retrying (transport error or transient HTTP response)."""
+    return isinstance(exc, (requests.RequestException, TransientHTTPError))
 
 
 class RequestRetry:

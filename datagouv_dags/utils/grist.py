@@ -8,14 +8,83 @@ from datagouv_dags.config import (
     GRIST_API_URL,
     SECRET_GRIST_API_KEY,
 )
-from datagouv_dags.utils.retry import RequestRetry
+from datagouv_dags.utils.pace import Pace
+from datagouv_dags.utils.retry import (
+    TRANSIENT_STATUS_CODES,
+    TransientHTTPError,
+    is_retryable_transient,
+    retry_on,
+)
 
 GRIST_UI_URL = GRIST_API_URL.replace("api", "o/datagouv")
 headers = {
     "Authorization": "Bearer " + SECRET_GRIST_API_KEY,
     "Content-Type": "application/json",
     "Accept": "application/json",
+    "User-Agent": "datagouv-dags (data.gouv.fr pipelines)",
 }
+
+# grist.numerique.gouv.fr sits behind an Incapsula WAF (issue #854): a burst
+# from a datacenter IP gets a 403 challenge page. Requests are paced (min
+# interval) and retried on transient statuses (408/429/5xx) and WAF 403s.
+GRIST_REQUEST_MIN_INTERVAL = 1.0  # seconds between two Grist API calls
+_WAF_403_MARKERS = (
+    "_Incapsula_Resource",
+    "Incapsula incident ID",
+    "Request unsuccessful",
+)
+
+
+def _is_incapsula_waf_blocked(response: requests.Response) -> bool:
+    return response.status_code == 403 and any(
+        marker in response.text for marker in _WAF_403_MARKERS
+    )
+
+
+def _is_retryable_status_or_waf(response: requests.Response) -> bool:
+    return response.status_code in TRANSIENT_STATUS_CODES or _is_incapsula_waf_blocked(
+        response
+    )
+
+
+def _build_request(
+    session: requests.Session,
+    pace: Pace,
+    *,
+    attempts: int | None = None,
+    wait=None,
+):
+    """Return a `(method, url, **kwargs) -> Response` callable: paced, then retried.
+
+    Retries on requests transport errors and on Grist retryable responses
+    (transient statuses and Incapsula WAF 403s, issue #854) via
+    :func:`retry_on` — same pattern as ``datagouv_pagination``.
+    """
+    retry_kwargs = {}
+    if attempts is not None:
+        retry_kwargs["attempts"] = attempts
+    if wait is not None:
+        retry_kwargs["wait"] = wait
+
+    @retry_on(is_retryable_transient, **retry_kwargs)
+    def retry_request(method: str, url: str, **kwargs) -> requests.Response:
+        response = session.request(method, url, **kwargs)
+        if _is_retryable_status_or_waf(response):
+            raise TransientHTTPError(response)
+        return response
+
+    def request(method: str, url: str, **kwargs) -> requests.Response:
+        pace.wait()
+        return retry_request(method, url, **kwargs)
+
+    return request
+
+
+_grist_session = requests.Session()
+_grist_session.headers.update(headers)
+_grist_request = _build_request(
+    _grist_session, Pace(min_interval=GRIST_REQUEST_MIN_INTERVAL)
+)
 
 
 def handle_grist_error(response: requests.Response) -> None:
@@ -43,13 +112,13 @@ class GristTable:
     def delete_rows(self, ids: list[int] | None = None) -> None:
         """Empty some (if specified) or all rows of the table. Doesn't touch the columns."""
         if ids is None:
-            records = RequestRetry.get(
+            records = _grist_request(
+                "get",
                 f"{self.base_url}/records",
-                headers=headers,
             ).json()["records"]
-        r = RequestRetry.post(
+        r = _grist_request(
+            "post",
             f"{self.base_url}/data/delete",
-            headers=headers,
             json=ids or [r["id"] for r in records],
         )
         handle_grist_error(r)
@@ -62,15 +131,15 @@ class GristTable:
             - list: ids and labels are set to the same values
             - dict: the exact grist pattern is expected (see how it's constructed for the list case)
         """
-        current_columns = RequestRetry.get(
+        current_columns = _grist_request(
+            "get",
             f"{self.base_url}/columns",
-            headers=headers,
         ).json()["columns"]
         ids = [c["id"] for c in current_columns]
         for i in ids:
-            r = RequestRetry.delete(
+            r = _grist_request(
+                "delete",
                 f"{self.base_url}/columns/{i}",
-                headers=headers,
             )
             handle_grist_error(r)
         if isinstance(new_columns, list):
@@ -87,9 +156,9 @@ class GristTable:
             _columns = new_columns
         else:
             raise ValueError("'new_columns' should be a list or dict")
-        r = RequestRetry.post(
+        r = _grist_request(
+            "post",
             f"{self.base_url}/columns",
-            headers=headers,
             json=_columns,
         )
         handle_grist_error(r)
@@ -121,9 +190,9 @@ class GristTable:
     def get_columns_mapping(self, id_to_label: bool) -> dict[str, str]:
         # some column ids are not accepted by grist (e.g 'id'), so we get the new ids
         # to potentially replace them so that the upload doesn't crash
-        r = RequestRetry.get(
+        r = _grist_request(
+            "get",
             f"{self.base_url}/columns",
-            headers=headers,
         )
         handle_grist_error(r)
         if id_to_label:
@@ -159,9 +228,9 @@ class GristTable:
                         for col in columns_to_add
                     ]
                 }
-                r = RequestRetry.post(
+                r = _grist_request(
+                    "post",
                     f"{self.base_url}/columns",
-                    headers=headers,
                     json=columns_payload,
                 )
                 handle_grist_error(r)
@@ -169,7 +238,9 @@ class GristTable:
             returned_columns = self.get_columns_mapping(id_to_label=False)
         return returned_columns
 
-    def from_dataframe(self, df: pd.DataFrame, append: bool | str = False) -> list:
+    def from_dataframe(
+        self, df: pd.DataFrame, append: bool | str = False, chunk_size: int = 100
+    ) -> list:
         """Upload a pd.DataFrame to a grist table (in chunks to avoid 413 errors).
 
         If the table(_id) already exists:
@@ -180,9 +251,9 @@ class GristTable:
         Otherwise create it
         """
         assert append in {False, "lazy", "exact"}
-        tables = RequestRetry.get(
+        tables = _grist_request(
+            "get",
             GRIST_API_URL + f"docs/{self.doc_id}/tables/",
-            headers=headers,
         )
         handle_grist_error(tables)
         tables = [t["id"] for t in tables.json()["tables"]]
@@ -206,9 +277,9 @@ class GristTable:
                 ]
             }
             # create the table
-            r = RequestRetry.post(
+            r = _grist_request(
+                "post",
                 GRIST_API_URL + f"docs/{self.doc_id}/tables",
-                headers=headers,
                 json=table,
             )
             handle_grist_error(r)
@@ -231,11 +302,11 @@ class GristTable:
                 )
         # fill it up
         res = []
-        for idx, chunk in enumerate(self.chunkify(df)):
+        for idx, chunk in enumerate(self.chunkify(df, chunk_size)):
             logging.info(f"Sending chunk n° {idx}")
-            r = RequestRetry.post(
+            r = _grist_request(
+                "post",
                 f"{self.base_url}/records",
-                headers=headers,
                 json=self.recordify(chunk, returned_columns),
             )
             handle_grist_error(r)
@@ -251,7 +322,10 @@ class GristTable:
 
         Fill in usecols with the list of the columns you want to keep (using their ids).
         """
-        r = RequestRetry.get(f"{self.base_url}/records", headers=headers)
+        r = _grist_request(
+            "get",
+            f"{self.base_url}/records",
+        )
         handle_grist_error(r)
         df = pd.DataFrame([k["fields"] for k in r.json()["records"]])
         if usecols:
@@ -273,9 +347,9 @@ class GristTable:
         # see https://support.getgrist.com/api/#tag/records/operation/replaceRecords for query parameters
         # keys must be ids, not labels
         url_params = "&".join(f"{k}={v}" for k, v in query_params.items())
-        r = RequestRetry.put(
+        r = _grist_request(
+            "put",
             f"{self.base_url}/records?{url_params}",
-            headers=headers,
             json={
                 "records": [
                     {
