@@ -50,6 +50,10 @@ def retry_on(predicate: Callable[[BaseException], bool]):
     return _simple_connection_retry(retry=retry_if_exception(predicate))
 
 
+# Status codes that generally deserve a retry (transient / server-side).
+TRANSIENT_STATUS_CODES = frozenset({429, 500, 502, 503, 504})
+
+
 class RequestRetry:
     """requests methods re-implemented with a retry."""
 

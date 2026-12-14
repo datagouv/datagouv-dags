@@ -1,11 +1,9 @@
-import time
 from typing import Any, Iterator, Protocol
 
 import httpx
 
-from datagouv_dags.utils.retry import retry_on
-
-_RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
+from datagouv_dags.utils.pace import Pace
+from datagouv_dags.utils.retry import TRANSIENT_STATUS_CODES, retry_on
 
 
 class DataGouvPaginatedClient(Protocol):
@@ -34,7 +32,7 @@ def _is_retryable_api_error(exc: BaseException) -> bool:
     if isinstance(exc, httpx.HTTPStatusError):
         return (
             exc.response.is_redirect
-            or exc.response.status_code in _RETRYABLE_STATUS_CODES
+            or exc.response.status_code in TRANSIENT_STATUS_CODES
         )
     return False
 
@@ -59,6 +57,7 @@ def get_all_from_api_query(
     mask: str | None = None,
     _ignore_base_url: bool = False,
     min_interval: float = 0.0,
+    pace: Pace | None = None,
 ) -> Iterator[dict]:
     """Iterate over all items of a paginated JSON API query.
 
@@ -75,7 +74,10 @@ def get_all_from_api_query(
         mask: optional ``X-fields`` mask applied to the response.
         _ignore_base_url: do not prefix ``base_query`` with the client base URL.
         min_interval: minimum number of seconds between two page requests, to
-            throttle crawling of a large collection. ``0`` disables it.
+            throttle crawling of a large collection. ``0`` disables it. Ignored
+            when ``pace`` is provided.
+        pace: optional throttler to use instead of building one from
+            ``min_interval`` (injectable for tests).
 
     Yields:
         Each item of the ``data`` field, page after page.
@@ -87,11 +89,9 @@ def get_all_from_api_query(
     url: str | None = (
         base_query if _ignore_base_url else f"{client.base_url}/{base_query}"
     )
-    last_request: float | None = None
+    pace = pace or Pace(min_interval=min_interval, max_jitter=0.0)
     while url:
-        if min_interval > 0 and last_request is not None:
-            time.sleep(max(0.0, min_interval - (time.monotonic() - last_request)))
-        last_request = time.monotonic()
+        pace.wait()
         payload = _get_api_page(client, url, headers).json()
         yield from payload["data"]
         next_url: Any = payload

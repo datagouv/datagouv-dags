@@ -3,9 +3,9 @@ from typing import Any
 
 import httpx
 import pytest
-from tenacity import stop_after_attempt, wait_none
 
 from datagouv_dags.utils import datagouv_pagination
+from datagouv_dags.utils.pace import Pace
 
 
 class FakeClient:
@@ -17,9 +17,9 @@ class FakeClient:
 
 @pytest.fixture(autouse=True)
 def _fast_retries(monkeypatch):
-    monkeypatch.setattr(datagouv_pagination._get_api_page.retry, "wait", wait_none())
+    monkeypatch.setattr(datagouv_pagination._get_api_page.retry, "wait", lambda _s: 0)
     monkeypatch.setattr(
-        datagouv_pagination._get_api_page.retry, "stop", stop_after_attempt(3)
+        datagouv_pagination._get_api_page.retry, "stop", lambda _s: False
     )
 
 
@@ -116,7 +116,7 @@ def test_get_all_from_api_query_does_not_retry_client_errors():
     assert calls == 1
 
 
-def test_get_all_from_api_query_throttles_between_pages(monkeypatch):
+def test_get_all_from_api_query_throttles_between_pages():
     first_url = f"{FakeClient.base_url}/api/1/objects/?page_size=100"
     second_url = f"{FakeClient.base_url}/api/1/objects/?page=2"
     pages = {
@@ -129,20 +129,19 @@ def test_get_all_from_api_query_throttles_between_pages(monkeypatch):
         return _response(request, json=pages[str(request.url)])
 
     slept = []
-    fake_clock = {"now": 0.0}
+    clock = {"value": 0.0}
 
-    def fake_monotonic():
-        return fake_clock["now"]
+    def now():
+        return clock["value"]
 
-    def fake_sleep(seconds):
+    def sleep(seconds):
         slept.append(seconds)
-        fake_clock["now"] += seconds
+        clock["value"] += seconds
 
-    monkeypatch.setattr(datagouv_pagination.time, "monotonic", fake_monotonic)
-    monkeypatch.setattr(datagouv_pagination.time, "sleep", fake_sleep)
+    pace = Pace(0.5, 0.0, now=now, sleep=sleep)
     items = list(
         datagouv_pagination.get_all_from_api_query(
-            FakeClient(get), "api/1/objects/?page_size=100", min_interval=0.5
+            FakeClient(get), "api/1/objects/?page_size=100", pace=pace
         )
     )
 
