@@ -12,8 +12,6 @@ the constraints at all must be declared the same way, since it is the only pin
 that wins a constraint conflict.
 """
 
-from __future__ import annotations
-
 import argparse
 import re
 import sys
