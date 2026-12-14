@@ -191,6 +191,21 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 1
 
+    deviations = [
+        (versions[node].split("==", 1)[0], versions[node].split("==", 1)[1], constraints[node])
+        for node in sorted(direct)
+        if versions.get(node)
+        and node in constraints
+        and versions[node].split("==", 1)[1] != constraints[node]
+    ]
+    if deviations:
+        print(
+            f"warning: {len(deviations)} deliberately pinned package(s) deviate "
+            f"from constraints-{air_version}:"
+        )
+        for node, lockv, expected in deviations:
+            print(f"  - {node}: pin {lockv}, constraints {expected}")
+
     print(
         f"OK: {sum(1 for n in universe if n in constraints)} Airflow-vendored "
         f"packages follow airflow constraints-{air_version}"
