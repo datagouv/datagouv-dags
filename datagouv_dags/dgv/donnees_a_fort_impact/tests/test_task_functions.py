@@ -28,7 +28,10 @@ def patch_grist_table(monkeypatch, df):
         table.table_id = table_id
         return table
 
-    monkeypatch.setattr("datagouv_dags.dgv.donnees_a_fort_impact.task_functions.GristTable", fake_grist_table)
+    monkeypatch.setattr(
+        "datagouv_dags.dgv.donnees_a_fort_impact.task_functions.GristTable",
+        fake_grist_table,
+    )
     return table
 
 
@@ -43,7 +46,10 @@ def test_logs_full_list_and_count(monkeypatch, caplog):
     assert table.doc_id == GRIST_DOC_ID
     assert table.table_id == GRIST_CANDIDATES_TABLE
     assert table.to_dataframe_calls == [(False, None)]
-    assert "Found 2 datasets in Grist table Datasets_candidats: ['abc', 'def']" in caplog.text
+    assert (
+        "Found 2 datasets in Grist table Datasets_candidats: ['abc', 'def']"
+        in caplog.text
+    )
 
 
 def test_drops_empty_and_nan_ids(monkeypatch, caplog):

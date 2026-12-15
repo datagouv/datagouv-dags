@@ -53,10 +53,16 @@ def get_candidate_dataset_ids() -> list[str]:
     if GRIST_ID_DATASET_COLUMN in df.columns:
         ids = [
             value
-            for value in df[GRIST_ID_DATASET_COLUMN].dropna().astype(str).str.strip().tolist()
+            for value in df[GRIST_ID_DATASET_COLUMN]
+            .dropna()
+            .astype(str)
+            .str.strip()
+            .tolist()
             if value
         ]
     else:
         ids = []
-    logging.info(f"Found {len(ids)} datasets in Grist table {GRIST_CANDIDATES_TABLE}: {ids}")
+    logging.info(
+        f"Found {len(ids)} datasets in Grist table {GRIST_CANDIDATES_TABLE}: {ids}"
+    )
     return ids
