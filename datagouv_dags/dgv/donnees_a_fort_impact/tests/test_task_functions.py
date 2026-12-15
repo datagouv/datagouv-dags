@@ -4,8 +4,8 @@ import pandas as pd
 
 from datagouv_dags.dgv.donnees_a_fort_impact.task_functions import (
     GRIST_CANDIDATES_TABLE,
+    GRIST_DATASET_ID_COLUMN,
     GRIST_DOC_ID,
-    GRIST_ID_DATASET_COLUMN,
     get_candidate_dataset_ids,
 )
 
@@ -38,7 +38,7 @@ def patch_grist_table(monkeypatch, df):
 def test_logs_full_list_and_count(monkeypatch, caplog):
     table = patch_grist_table(
         monkeypatch,
-        pd.DataFrame({GRIST_ID_DATASET_COLUMN: ["abc", "def"]}),
+        pd.DataFrame({GRIST_DATASET_ID_COLUMN: ["abc", "def"]}),
     )
     with caplog.at_level(logging.INFO):
         ids = get_candidate_dataset_ids()
@@ -55,7 +55,7 @@ def test_logs_full_list_and_count(monkeypatch, caplog):
 def test_drops_empty_and_nan_ids(monkeypatch, caplog):
     patch_grist_table(
         monkeypatch,
-        pd.DataFrame({GRIST_ID_DATASET_COLUMN: ["abc", None, "  ", "def"]}),
+        pd.DataFrame({GRIST_DATASET_ID_COLUMN: ["abc", None, "  ", "def"]}),
     )
     with caplog.at_level(logging.INFO):
         ids = get_candidate_dataset_ids()
