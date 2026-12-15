@@ -16,6 +16,7 @@ DAG-written columns
   months (metric-api).
 - reuse_count (Numeric): data.gouv ``metrics.reuses``.
 - q_has_tags (Numeric 0/1): dataset has at least one tag.
+- tags (Text): list of dataset tags.
 - q_description (Numeric 0/1): quality ``dataset_description_quality``.
 - q_update_frequency (Numeric 0/1): quality ``update_frequency``.
 - q_update_on_time (Numeric 0/1): quality ``update_fulfilled``.
