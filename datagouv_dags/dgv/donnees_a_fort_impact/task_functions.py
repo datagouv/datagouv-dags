@@ -25,6 +25,7 @@ DAG-written columns
 - q_temporal_coverage (Numeric 0/1): quality ``temporal_coverage``.
 - q_api (Numeric 0/.5/1): open API / restricted API / no API.
 - dag_run_date (Date): date of the DAG run.
+- dag_log (Text): log line for this run.
 
 Grist formula columns (never written)
 - dataset_url_id (Text), q_license, q_download_count, q_reuse_count,
@@ -32,8 +33,8 @@ Grist formula columns (never written)
   label_recommended (Bool).
 
 Editable-in-Grist columns (never written)
-- dataset_id (Text, key), short_description, ministere_validation_status,
-  label_granted (Bool), ministere.
+- dataset_id (Text, key), short_description, comment,
+  ministere_validation_status, label_granted (Bool), ministere.
 """
 
 import logging
