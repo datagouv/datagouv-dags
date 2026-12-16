@@ -1,16 +1,31 @@
+import pathlib
+import sys
+
+sys.path.insert(
+    0,
+    str(
+        next(
+            p
+            for p in pathlib.Path(__file__).resolve().parents
+            if (p / "datagouv_dags").is_dir()
+        )
+    ),
+)
+
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from airflow.providers.standard.operators.python import ShortCircuitOperator
 from airflow.sdk import DAG
-from datagouvfr_data_pipelines.data_processing.ess.task_functions import (
+
+from datagouv_dags.data_processing.ess.task_functions import (
     DAG_ID,
     TMP_FOLDER,
     check_for_new_data,
     gather_data,
     publish_on_datagouv,
 )
-from datagouvfr_data_pipelines.utils.tasks import (
+from datagouv_dags.utils.tasks import (
     clean_up_folder,
     force_rebuild_params,
 )

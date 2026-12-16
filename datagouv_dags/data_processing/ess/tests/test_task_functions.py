@@ -4,8 +4,9 @@ from unittest.mock import MagicMock
 import openpyxl
 import pandas as pd
 import pytest
-from datagouvfr_data_pipelines.data_processing.ess import task_functions
-from datagouvfr_data_pipelines.data_processing.ess.task_functions import (
+
+from datagouv_dags.data_processing.ess import task_functions
+from datagouv_dags.data_processing.ess.task_functions import (
     COLUMNS,
     check_for_new_data,
     gather_data,

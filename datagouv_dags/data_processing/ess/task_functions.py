@@ -9,19 +9,18 @@ from urllib.parse import urljoin
 import openpyxl
 import requests
 from airflow.sdk import task
-from datagouvfr_data_pipelines.config import (
-    AIRFLOW_DAG_HOME,
+
+from datagouv_dags.config import (
     AIRFLOW_DAG_TMP,
     AIRFLOW_ENV,
+    DATAGOUV_DAGS_DIR,
 )
-from datagouvfr_data_pipelines.utils.datagouv import demo_client, local_client
-from datagouvfr_data_pipelines.utils.tasks import force_rebuild_requested
+from datagouv_dags.utils.datagouv import demo_client, local_client
+from datagouv_dags.utils.tasks import force_rebuild_requested
 
 DAG_ID = "data_processing_ess_consolidation"
 TMP_FOLDER = f"{AIRFLOW_DAG_TMP}{DAG_ID}/"
-with open(
-    f"{AIRFLOW_DAG_HOME}datagouvfr_data_pipelines/data_processing/ess/config.json"
-) as fp:
+with open(f"{DATAGOUV_DAGS_DIR}data_processing/ess/config.json") as fp:
     config = json.load(fp)
 
 # Publish on demo even when running on prod until the dataset is ready on data.gouv.fr
