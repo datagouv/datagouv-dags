@@ -16,9 +16,7 @@ from datetime import datetime, timedelta
 
 from airflow.sdk import DAG
 
-from datagouv_dags.dgv.donnees_a_fort_impact.task_functions import (
-    get_candidate_dataset_ids,
-)
+from datagouv_dags.dgv.donnees_a_fort_impact.tasks import get_candidate_dataset_ids
 
 default_args = {
     "retries": 5,

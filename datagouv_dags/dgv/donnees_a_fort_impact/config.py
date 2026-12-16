@@ -1,7 +1,6 @@
-"""Tasks for the "Jeux de données à fort impact" DAG.
+"""Grist identifiers and column schema for the candidates table.
 
-Grist table schema (doc `dwpVhawQoWUKjZWkpueoUk`, table
-`Datasets_candidats`) and who fills each column:
+Doc `dwpVhawQoWUKjZWkpueoUk`, table `Datasets_candidats`.
 
 The ``q_*`` prefix marks a quality score of the criterium it names (0/1, or
 0/.5/1 for ``q_api``); the stem without the prefix keeps the raw value,
@@ -37,36 +36,6 @@ Editable-in-Grist columns (never written)
   ministere_validation_status, label_granted (Bool), ministere.
 """
 
-import logging
-
-from airflow.sdk import task
-
-from datagouv_dags.utils.grist import GristTable
-
 GRIST_DOC_ID = "dwpVhawQoWUKjZWkpueoUk"
 GRIST_CANDIDATES_TABLE = "Datasets_candidats"
 GRIST_DATASET_ID_COLUMN = "dataset_id"
-
-
-@task()
-def get_candidate_dataset_ids() -> list[str]:
-    """Read the Grist candidates table, log the full list of dataset ids and its count."""
-    df = GristTable(GRIST_DOC_ID, GRIST_CANDIDATES_TABLE).to_dataframe(
-        columns_labels=False,
-    )
-    if GRIST_DATASET_ID_COLUMN in df.columns:
-        ids = [
-            value
-            for value in df[GRIST_DATASET_ID_COLUMN]
-            .dropna()
-            .astype(str)
-            .str.strip()
-            .tolist()
-            if value
-        ]
-    else:
-        ids = []
-    logging.info(
-        f"Found {len(ids)} datasets in Grist table {GRIST_CANDIDATES_TABLE}: {ids}"
-    )
-    return ids
