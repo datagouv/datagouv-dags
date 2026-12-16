@@ -39,3 +39,4 @@ Editable-in-Grist columns (never written)
 GRIST_DOC_ID = "dwpVhawQoWUKjZWkpueoUk"
 GRIST_CANDIDATES_TABLE = "Datasets_candidats"
 GRIST_DATASET_ID_COLUMN = "dataset_id"
+DAG_ID = "dgv_donnees_a_fort_impact"

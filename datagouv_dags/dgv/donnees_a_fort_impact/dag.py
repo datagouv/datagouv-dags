@@ -16,7 +16,12 @@ from datetime import datetime, timedelta
 
 from airflow.sdk import DAG
 
-from datagouv_dags.dgv.donnees_a_fort_impact.tasks import get_candidate_dataset_ids
+from datagouv_dags.dgv.donnees_a_fort_impact.config import DAG_ID
+from datagouv_dags.dgv.donnees_a_fort_impact.tasks import (
+    build_summary,
+    get_candidate_dataset_ids,
+    notification,
+)
 
 default_args = {
     "retries": 5,
@@ -24,7 +29,7 @@ default_args = {
 }
 
 with DAG(
-    dag_id="dgv_donnees_a_fort_impact",
+    dag_id=DAG_ID,
     schedule="0 7 * * *",
     start_date=datetime(2026, 12, 15),
     catchup=False,
@@ -32,4 +37,4 @@ with DAG(
     tags=["datagouv", "grist", "donnees-a-fort-impact"],
     default_args=default_args,
 ):
-    get_candidate_dataset_ids()
+    notification(build_summary(get_candidate_dataset_ids()))
