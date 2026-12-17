@@ -9,7 +9,8 @@ e.g. ``download_count`` (figure) vs ``q_download_count`` (score).
 DAG-written columns
 - organization (Text): publishing organization name.
 - license_type (Text): dataset license id (``fr-lo``, ``lov2``, ``odc-odbl``...).
-- dataset_url_slug (Text): dataset page URL built from its slug.
+- dataset_url_slug (Text): dataset page URL in slug form
+  (``https://www.data.gouv.fr/datasets/<slug>``).
 - dataset_title (Text): dataset title.
 - download_count (Numeric): downloads over the last 12 complete months (metric-api).
 - reuse_count (Numeric): number of reuses linked to the dataset.
@@ -27,13 +28,24 @@ DAG-written columns
 - dag_log (Text): outcome log line for this run.
 
 Grist formula columns (never written)
-- dataset_url_id (Text), q_license, q_download_count, q_reuse_count,
-  has_mandatory_criteria, criteria_to_improve, overall_score,
-  label_recommended (Bool).
+- dataset_url_id (Text): dataset page URL in id form
+  (``https://www.data.gouv.fr/datasets/<id>``).
+- q_license (Numeric 0/1): 1 if the license is open.
+- q_download_count (Numeric 0-1): downloads normalized between 0 and 1.
+- q_reuse_count (Numeric 0-1): reuses normalized between 0 and 1.
+- has_mandatory_criteria (Bool): all mandatory criteria are met.
+- criteria_to_improve (Text): criteria below their reference threshold.
+- overall_score (Numeric): global quality score as a 0-1 float.
+- label_recommended (Bool): the dataset deserves the label.
 
 Editable-in-Grist columns (never written)
-- dataset_id (Text, key), short_description, comment,
-  ministere_validation_status, label_granted (Bool), ministere.
+- dataset_id (Text, key): data.gouv.fr dataset id (a 24-char lowercase hex
+  MongoDB ObjectId, e.g. ``5c4ae55a634f4117716d5656``).
+- short_description (Text): one-line description.
+- comment (Text): free-text note.
+- ministere_validation_status (Text): validation workflow state.
+- label_granted (Bool): the label has been granted to the dataset.
+- ministere (Text): ministry in charge of the organization.
 """
 
 GRIST_DOC_ID = "dwpVhawQoWUKjZWkpueoUk"
