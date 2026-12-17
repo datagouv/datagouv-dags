@@ -18,8 +18,7 @@ from airflow.sdk import DAG
 
 from datagouv_dags.dgv.donnees_a_fort_impact.config import DAG_ID
 from datagouv_dags.dgv.donnees_a_fort_impact.tasks import (
-    build_summary,
-    get_candidate_dataset_ids,
+    extract_candidates,
     notification,
 )
 
@@ -37,4 +36,4 @@ with DAG(
     tags=["datagouv", "grist", "donnees-a-fort-impact"],
     default_args=default_args,
 ):
-    notification(build_summary(get_candidate_dataset_ids()))
+    notification(extract_candidates())
