@@ -80,6 +80,7 @@ class FailureAlertNotifier(BaseNotifier):
     """Send a Tchap alert with the failure reason when a task crashes."""
 
     def notify(self, context: Context) -> None:
+        """Send a Tchap alert unless the run already alerted the failure (``exception`` is ``None`` on retries)."""
         exception = context["exception"]
         if exception is not None:
             send_message(format_failure_message(exception, context["run_id"]))

@@ -1,3 +1,5 @@
+"""DAG wiring for the "Jeux de données à fort impact" pipeline."""
+
 import pathlib
 import sys
 

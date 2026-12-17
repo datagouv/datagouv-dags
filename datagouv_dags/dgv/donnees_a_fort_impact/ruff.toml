@@ -1,0 +1,15 @@
+# TEMPORARY: local interim until https://github.com/datagouv/datagouv-dags/issues/861
+# lands a single repo-wide ruff config. Delete this file (and its sibling in
+# other DAG folders, if any) once that issue is done.
+[lint]
+select = ["I", "D", "ANN"]
+pydocstyle.convention = "google"
+
+[lint.per-file-ignores]
+"tests/**" = [
+    "D100", "D101", "D102", "D103", "D104", "D105", "D106", "D107",
+    "ANN001", "ANN002", "ANN003", "ANN201", "ANN202", "ANN204", "ANN401",
+]
+
+[lint.isort]
+known-first-party = ["datagouv_dags"]
