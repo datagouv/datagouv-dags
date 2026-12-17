@@ -1,9 +1,10 @@
-"""Run summary model and the Tchap message derived from it."""
+"""Tchap notifications for the run: summary alert and the send helper."""
 
 from dataclasses import dataclass
 
 from datagouv_dags.config import AIRFLOW_URL
 from datagouv_dags.dgv.donnees_a_fort_impact.config import DAG_ID
+from datagouv_dags.utils.tchap import send_message
 
 
 def run_url(run_id: str) -> str:
@@ -41,3 +42,10 @@ def format_summary_message(summary: RunSummary | None, run_id: str) -> str:
         ]
     )
     return message + link
+
+
+def send_summary_notification(summary: RunSummary | None, run_id: str) -> None:
+    """Send the run summary alert to Tchap; silent when the run is healthy."""
+    if summary is not None and not summary.needs_attention:
+        return
+    send_message(format_summary_message(summary, run_id))

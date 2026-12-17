@@ -1,7 +1,7 @@
 import pytest
 
 from datagouv_dags.dgv.donnees_a_fort_impact.config import DAG_ID
-from datagouv_dags.dgv.donnees_a_fort_impact.summary import (
+from datagouv_dags.dgv.donnees_a_fort_impact.notifications import (
     RunSummary,
     format_summary_message,
     run_url,
@@ -16,7 +16,7 @@ def test_run_url_builds_ui_link():
 
 def test_run_url_raises_without_airflow_url(monkeypatch):
     monkeypatch.setattr(
-        "datagouv_dags.dgv.donnees_a_fort_impact.summary.AIRFLOW_URL", ""
+        "datagouv_dags.dgv.donnees_a_fort_impact.notifications.AIRFLOW_URL", ""
     )
     with pytest.raises(RuntimeError, match="AIRFLOW_URL is not configured"):
         run_url(RUN_ID)

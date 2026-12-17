@@ -7,7 +7,7 @@ from datagouv_dags.dgv.donnees_a_fort_impact.config import (
     GRIST_CANDIDATES_TABLE,
 )
 from datagouv_dags.dgv.donnees_a_fort_impact.grist import CandidateIds
-from datagouv_dags.dgv.donnees_a_fort_impact.summary import RunSummary
+from datagouv_dags.dgv.donnees_a_fort_impact.notifications import RunSummary
 from datagouv_dags.dgv.donnees_a_fort_impact.tasks import (
     build_summary,
     get_candidate_dataset_ids,
@@ -44,7 +44,7 @@ def _fake_context():
 def test_notification_is_silent_on_success(monkeypatch):
     sent = []
     monkeypatch.setattr(
-        "datagouv_dags.dgv.donnees_a_fort_impact.tasks.send_message",
+        "datagouv_dags.dgv.donnees_a_fort_impact.notifications.send_message",
         lambda message: sent.append(message),
     )
     monkeypatch.setattr(
@@ -58,7 +58,7 @@ def test_notification_is_silent_on_success(monkeypatch):
 def test_notification_sends_on_unfilled_rows(monkeypatch):
     sent = []
     monkeypatch.setattr(
-        "datagouv_dags.dgv.donnees_a_fort_impact.tasks.send_message",
+        "datagouv_dags.dgv.donnees_a_fort_impact.notifications.send_message",
         lambda message: sent.append(message),
     )
     monkeypatch.setattr(
@@ -72,7 +72,7 @@ def test_notification_sends_on_unfilled_rows(monkeypatch):
 def test_notification_sends_when_summary_missing(monkeypatch):
     sent = []
     monkeypatch.setattr(
-        "datagouv_dags.dgv.donnees_a_fort_impact.tasks.send_message",
+        "datagouv_dags.dgv.donnees_a_fort_impact.notifications.send_message",
         lambda message: sent.append(message),
     )
     monkeypatch.setattr(
@@ -86,7 +86,7 @@ def test_notification_sends_when_summary_missing(monkeypatch):
 def test_notification_forwards_run_id(monkeypatch):
     sent = []
     monkeypatch.setattr(
-        "datagouv_dags.dgv.donnees_a_fort_impact.tasks.send_message",
+        "datagouv_dags.dgv.donnees_a_fort_impact.notifications.send_message",
         lambda message: sent.append(message),
     )
     monkeypatch.setattr(

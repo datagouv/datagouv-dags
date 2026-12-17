@@ -10,11 +10,10 @@ from datagouv_dags.dgv.donnees_a_fort_impact.grist import (
     extract_candidate_ids,
     read_candidates_table,
 )
-from datagouv_dags.dgv.donnees_a_fort_impact.summary import (
+from datagouv_dags.dgv.donnees_a_fort_impact.notifications import (
     RunSummary,
-    format_summary_message,
+    send_summary_notification,
 )
-from datagouv_dags.utils.tchap import send_message
 
 
 @task()
@@ -38,5 +37,4 @@ def build_summary(candidates: CandidateIds) -> RunSummary:
 def notification(summary: RunSummary | None) -> None:
     """Send a Tchap alert when the run is abnormal; stay silent on success."""
     run_id = get_current_context()["run_id"]
-    if summary is None or summary.needs_attention:
-        send_message(format_summary_message(summary, run_id))
+    send_summary_notification(summary, run_id)
