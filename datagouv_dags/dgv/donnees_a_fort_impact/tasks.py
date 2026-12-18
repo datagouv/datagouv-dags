@@ -68,7 +68,9 @@ def enrich_candidate_datasets(
     unreachable = 0
     failed = 0
     for dataset_id in ids:
+        logging.info(f"Enriching dataset {dataset_id}")
         outcome = enrich_candidate_row(dataset_id, run_date)
+        logging.info(f"Enriched dataset {dataset_id}: {outcome.value}")
         if outcome is EnrichOutcome.UNREACHABLE:
             unreachable += 1
         elif outcome is EnrichOutcome.ERROR:
