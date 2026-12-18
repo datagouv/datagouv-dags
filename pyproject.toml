@@ -58,6 +58,7 @@ dev = [
     "boto3-stubs==1.43.126",
     "botocore-stubs==1.43.126",
     "mypy==2.1.0",
+    "apache-airflow-mypy==0.1.0",
     "pandas-stubs==3.0.0.260204",
     "pre-commit>=4.3.0",
     "pyarrow-stubs==20.0.0.20260819",
@@ -87,6 +88,9 @@ dev = [
 [tool.mypy]
 python_version = "3.12"
 explicit_package_bases = true
+# Resolve @task return values from XComArg back to their annotated types when
+# chains are built with typed TaskFlow arguments (see the airflow mypy docs).
+plugins = ["airflow_mypy.plugins.decorators", "airflow_mypy.plugins.outputs"]
 # The datagouv_dags package is a subdirectory of the repository root: mypy is
 # invoked on the package by name (`-p datagouv_dags`), and the repo root must be
 # on the search path for internal `from datagouv_dags...` imports to resolve.
