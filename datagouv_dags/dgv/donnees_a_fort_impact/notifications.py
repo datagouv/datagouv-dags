@@ -12,9 +12,9 @@ from datagouv_dags.dgv.donnees_a_fort_impact.alert_logger import (
     AlertEntry,
 )
 from datagouv_dags.dgv.donnees_a_fort_impact.config import DAG_ID
+from datagouv_dags.dgv.donnees_a_fort_impact.failures import short_reason
 from datagouv_dags.utils.tchap import send_message
 
-MAX_FAILURE_MESSAGE_LENGTH = 500
 MAX_RENDERED_RECORDS = 10
 
 
@@ -86,10 +86,17 @@ def send_summary_notification() -> None:
 
 
 def format_failure_message(exception: BaseException | str, run_id: str) -> str:
-    """Tchap message when a producing task crashes, with the failure reason."""
-    reason = str(exception)
-    if len(reason) > MAX_FAILURE_MESSAGE_LENGTH:
-        reason = f"{reason[: MAX_FAILURE_MESSAGE_LENGTH - 1]}…"
+    """Tchap message when a producing task crashes, with a safe failure label.
+
+    ``short_reason`` only surfaces controlled text (mapped phrases or the
+    exception class name): the raw exception message may embed sensitive text
+    and stays in the Airflow logs.
+    """
+    reason = (
+        short_reason(exception)
+        if isinstance(exception, BaseException)
+        else type(exception).__name__
+    )
     link = f"\n\n[Voir le run]({run_url(run_id)})"
     return f"🔥 *{DAG_ID}* : échec du run ({reason}).{link}"
 

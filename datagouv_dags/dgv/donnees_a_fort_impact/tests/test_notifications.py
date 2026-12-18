@@ -1,4 +1,5 @@
 import pytest
+import requests
 from airflow.sdk.definitions.context import Context
 
 from datagouv_dags.dgv.donnees_a_fort_impact.alert_logger import (
@@ -80,7 +81,8 @@ def test_format_summary_message_includes_run_link():
 
 def test_format_failure_message_includes_reason():
     message = format_failure_message(ValueError("boom"), RUN_ID)
-    assert "boom" in message
+    assert "ValueError" in message
+    assert "boom" not in message
     assert "échec" in message
     assert DAG_ID in message
 
@@ -90,18 +92,19 @@ def test_format_failure_message_includes_run_link():
     assert f"[Voir le run](http://test-airflow/dags/{DAG_ID}/runs/{RUN_ID})" in message
 
 
-def test_format_failure_message_truncates_long_reason():
-    long_reason = "x" * 600
-    message = format_failure_message(RuntimeError(long_reason), RUN_ID)
-    assert long_reason not in message
-    assert "…" in message
-    assert "[Voir le run]" in message
+def test_format_failure_message_uses_controlled_reason_for_known_failure():
+    message = format_failure_message(
+        requests.exceptions.ConnectionError("secret"), RUN_ID
+    )
+    assert "unreachable host" in message
+    assert "secret" not in message
 
 
 def test_failure_alert_notifier_sends_reason(sent_messages):
     FailureAlertNotifier().notify(Context(run_id=RUN_ID, exception=ValueError("boom")))
     assert len(sent_messages) == 1
-    assert "boom" in sent_messages[0]
+    assert "ValueError" in sent_messages[0]
+    assert "boom" not in sent_messages[0]
 
 
 def test_failure_alert_notifier_silent_without_exception(sent_messages):

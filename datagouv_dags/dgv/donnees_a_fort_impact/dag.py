@@ -20,8 +20,8 @@ from airflow.sdk import DAG
 
 from datagouv_dags.dgv.donnees_a_fort_impact.config import DAG_ID
 from datagouv_dags.dgv.donnees_a_fort_impact.tasks import (
+    enrich_candidate_datasets,
     extract_candidates,
-    log_candidate_titles,
     notification,
 )
 
@@ -40,4 +40,4 @@ with DAG(
     default_args=default_args,
 ):
     extract = extract_candidates()
-    log_candidate_titles(extract) >> notification()
+    enrich_candidate_datasets(extract) >> notification()

@@ -1,13 +1,16 @@
 """Typed TaskFlow tasks for the "Jeux de données à fort impact" DAG."""
 
 import logging
+from datetime import datetime, timezone
 
 from airflow.sdk import task
+from pendulum import DateTime
 
 from datagouv_dags.dgv.donnees_a_fort_impact.alert_logger import get_alert_logger
 from datagouv_dags.dgv.donnees_a_fort_impact.config import GRIST_CANDIDATES_TABLE
-from datagouv_dags.dgv.donnees_a_fort_impact.datagouv import get_dataset_metadata
 from datagouv_dags.dgv.donnees_a_fort_impact.grist import (
+    EnrichOutcome,
+    enrich_candidate_row,
     extract_candidate_ids,
     read_candidates_table,
 )
@@ -45,18 +48,36 @@ def extract_candidates() -> tuple[str, ...]:
 
 
 @task(on_failure_callback=[FAILURE_ALERT])
-def log_candidate_titles(ids: tuple[str, ...]) -> None:
-    """Fetch each candidate's title from data.gouv and log the unreachable ones."""
+def enrich_candidate_datasets(
+    ids: tuple[str, ...],
+    data_interval_end: DateTime | None = None,
+) -> tuple[int, int]:
+    """Fetch each candidate's metadata and write its title, run date and log to Grist.
+
+    One bad dataset never blocks its siblings: each row is enriched in its own
+    ``try/except`` (via :func:`enrich_candidate_row`). Returns the
+    ``(unreachable, failed)`` counts as a truthy value so the ``notification``
+    collector picks this task's alert lines up.
+    """
+    run_date = (
+        # data_interval_end should never be None if the DAG stays scheduled-based
+        data_interval_end.date().isoformat()
+        if data_interval_end is not None
+        else datetime.now(timezone.utc).date().isoformat()
+    )
     unreachable = 0
+    failed = 0
     for dataset_id in ids:
-        payload = get_dataset_metadata(dataset_id)
-        if payload is None:
-            logging.warning(f"Dataset {dataset_id} not found on data.gouv, skipping")
+        outcome = enrich_candidate_row(dataset_id, run_date)
+        if outcome is EnrichOutcome.UNREACHABLE:
             unreachable += 1
-            continue
-        logging.info(f"Dataset {dataset_id}: {payload['title']}")
+        elif outcome is EnrichOutcome.ERROR:
+            failed += 1
     if unreachable > 0:
         alert_logger.warning(f"Jeux de données injoignables : {unreachable}")
+    if failed > 0:
+        alert_logger.error(f"Jeux de données en échec d'enrichissement : {failed}")
+    return unreachable, failed
 
 
 @task(trigger_rule="all_done", on_failure_callback=[FAILURE_ALERT])

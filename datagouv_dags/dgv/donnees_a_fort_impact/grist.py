@@ -1,14 +1,21 @@
-"""Grist reads for the candidates table and candidate-id filtering."""
+"""Grist reads and writes for the candidates table and candidate enrichment."""
 
 from dataclasses import dataclass
+from enum import Enum
+from typing import Callable
 
 import pandas as pd
 
 from datagouv_dags.dgv.donnees_a_fort_impact.config import (
     GRIST_CANDIDATES_TABLE,
+    GRIST_DAG_LOG_COLUMN,
+    GRIST_DAG_RUN_DATE_COLUMN,
     GRIST_DATASET_ID_COLUMN,
+    GRIST_DATASET_TITLE_COLUMN,
     GRIST_DOC_ID,
 )
+from datagouv_dags.dgv.donnees_a_fort_impact.datagouv import get_dataset_metadata
+from datagouv_dags.dgv.donnees_a_fort_impact.failures import short_reason
 from datagouv_dags.utils.datagouv import is_valid_dataset_id
 from datagouv_dags.utils.grist import GristTable
 
@@ -103,3 +110,79 @@ def extract_candidate_ids(table: pd.DataFrame) -> CandidateExtract:
             duplicate_ids=duplicate_ids,
         ),
     )
+
+
+class EnrichOutcome(Enum):
+    """Result of enriching one candidate row, mirrored in ``dag_log``.
+
+    - ``ENRICHED``: metadata fetched and the row updated.
+    - ``UNREACHABLE``: dataset deleted on data.gouv (404/410), row skipped.
+    - ``ERROR``: unexpected fetch/write failure, short reason stored in ``dag_log``.
+    """
+
+    ENRICHED = "enriched"
+    UNREACHABLE = "unreachable"
+    ERROR = "error"
+
+
+def update_candidate_row(
+    dataset_id: str,
+    values: dict,
+    *,
+    table: GristTable | None = None,
+) -> None:
+    """Idempotently write ``values`` into the candidates row keyed by ``dataset_id``."""
+    (table or GristTable(GRIST_DOC_ID, GRIST_CANDIDATES_TABLE)).update_records(
+        conditions={GRIST_DATASET_ID_COLUMN: dataset_id},
+        new_values=values,
+    )
+
+
+def enrich_candidate_row(
+    dataset_id: str,
+    run_date: str,
+    *,
+    metadata: Callable[[str], dict | None] | None = None,
+    table: GristTable | None = None,
+) -> EnrichOutcome:
+    """Enrich one candidate row from its data.gouv metadata; never raises.
+
+    Writes ``dataset_title`` and ``dag_run_date`` on success, ``dag_run_date``
+    plus a ``dag_log`` verdict otherwise (``unreachable`` on a deleted dataset,
+    a short ``error:`` reason on an unexpected failure). One bad dataset never
+    blocks its siblings: ``metadata`` is resolved lazily so tests can monkeypatch
+    the module-level ``get_dataset_metadata`` or inject one directly.
+    """
+    fetch = metadata or get_dataset_metadata
+    try:
+        payload = fetch(dataset_id)
+    except Exception as exc:
+        update_candidate_row(
+            dataset_id,
+            {
+                GRIST_DAG_RUN_DATE_COLUMN: run_date,
+                GRIST_DAG_LOG_COLUMN: f"error: {short_reason(exc)}",
+            },
+            table=table,
+        )
+        return EnrichOutcome.ERROR
+    if payload is None:
+        update_candidate_row(
+            dataset_id,
+            {
+                GRIST_DAG_RUN_DATE_COLUMN: run_date,
+                GRIST_DAG_LOG_COLUMN: EnrichOutcome.UNREACHABLE.value,
+            },
+            table=table,
+        )
+        return EnrichOutcome.UNREACHABLE
+    update_candidate_row(
+        dataset_id,
+        {
+            GRIST_DATASET_TITLE_COLUMN: payload["title"],
+            GRIST_DAG_RUN_DATE_COLUMN: run_date,
+            GRIST_DAG_LOG_COLUMN: EnrichOutcome.ENRICHED.value,
+        },
+        table=table,
+    )
+    return EnrichOutcome.ENRICHED
