@@ -23,11 +23,11 @@ TMP_FOLDER = f"{AIRFLOW_DAG_TMP}{DAG_ID}/"
 with open(f"{DATAGOUV_DAGS_DIR}data_processing/ess/config.json") as fp:
     config = json.load(fp)
 
-# Publish on demo even when running on prod until the dataset is ready on data.gouv.fr
-PUBLISH_ON_DEMO = True
-publish_client = demo_client if PUBLISH_ON_DEMO else local_client
+# Publish on demo even when running on prod?
+FORCE_PUBLISH_ON_DEMO = False
+publish_client = demo_client if FORCE_PUBLISH_ON_DEMO else local_client
 csv_ids = config["csv"][
-    "prod" if not PUBLISH_ON_DEMO and AIRFLOW_ENV == "prod" else "demo"
+    "prod" if not FORCE_PUBLISH_ON_DEMO and AIRFLOW_ENV == "prod" else "demo"
 ]
 
 # Same columns and order as the CSV previously published by ESS France
