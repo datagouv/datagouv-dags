@@ -67,14 +67,25 @@ def enrich_candidate_datasets(
     )
     unreachable = 0
     failed = 0
-    for dataset_id in ids:
-        logging.info(f"Enriching dataset {dataset_id}")
+    enriched = 0
+    logging.info(f"Starting enrichment of {len(ids)} datasets")
+    for index, dataset_id in enumerate(ids, start=1):
+        logging.info(f"Enriching dataset {index}/{len(ids)}: {dataset_id}")
         outcome = enrich_candidate_row(dataset_id, run_date)
-        logging.info(f"Enriched dataset {dataset_id}: {outcome.value}")
         if outcome is EnrichOutcome.UNREACHABLE:
             unreachable += 1
         elif outcome is EnrichOutcome.ERROR:
             failed += 1
+        else:
+            enriched += 1
+        logging.info(
+            f"Dataset {index}/{len(ids)} {dataset_id}: {outcome.value} "
+            f"(enriched={enriched}, unreachable={unreachable}, failed={failed})"
+        )
+    logging.info(
+        f"Enrichment finished: enriched={enriched}, "
+        f"unreachable={unreachable}, failed={failed}"
+    )
     if unreachable > 0:
         alert_logger.warning(f"Jeux de données injoignables : {unreachable}")
     if failed > 0:
@@ -85,4 +96,8 @@ def enrich_candidate_datasets(
 @task(trigger_rule="all_done", on_failure_callback=[FAILURE_ALERT])
 def notification() -> None:
     """Send a Tchap alert when the run logged anomalies; stay silent on success."""
-    send_summary_notification()
+    sent = send_summary_notification()
+    if sent:
+        logging.info(f"Tchap alert sent ({sent} anomalous record(s))")
+    else:
+        logging.info("No anomalies: no Tchap notification sent")

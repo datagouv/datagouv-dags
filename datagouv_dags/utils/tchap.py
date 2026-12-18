@@ -162,3 +162,7 @@ def send_message(
         json=payload,
     )
     r.raise_for_status()
+    logging.info(
+        f"Tchap message ({message_type}) sent to room {room_id} "
+        f"(HTTP {r.status_code}, event id {r.json().get('event_id')})"
+    )

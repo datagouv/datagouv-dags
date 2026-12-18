@@ -76,13 +76,17 @@ def format_summary_message(records: list[AlertEntry], run_id: str) -> str:
     return "\n\n".join([subject, *lines]) + link
 
 
-def send_summary_notification() -> None:
-    """Send the consolidated Tchap alert for the run; silent when nothing abnormal was logged."""
+def send_summary_notification() -> int:
+    """Send the consolidated Tchap alert for the run; silent when nothing abnormal was logged.
+
+    Returns the number of anomalous records reported (0 when nothing was sent).
+    """
     context = get_current_context()
     records = _collect_records(context["ti"], context["dag"])
     if not records:
-        return
+        return 0
     send_message(format_summary_message(records, context["run_id"]))
+    return len(records)
 
 
 def format_failure_message(exception: BaseException | str, run_id: str) -> str:
