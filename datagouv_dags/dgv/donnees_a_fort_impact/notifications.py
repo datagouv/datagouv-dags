@@ -1,16 +1,21 @@
-"""Tchap notifications for the run: summary alert, failure alerts, and the notifier."""
+"""Tchap notifications for the run: message rendering and failure alerts."""
 
+from airflow.sdk import get_current_context
 from airflow.sdk.bases.notifier import BaseNotifier
 from airflow.sdk.definitions.context import Context
+from airflow.sdk.definitions.dag import DAG
+from airflow.sdk.types import RuntimeTaskInstanceProtocol
 
 from datagouv_dags.config import AIRFLOW_URL
+from datagouv_dags.dgv.donnees_a_fort_impact.alert_logger import (
+    ALERT_XCOM_KEY,
+    AlertEntry,
+)
 from datagouv_dags.dgv.donnees_a_fort_impact.config import DAG_ID
-from datagouv_dags.dgv.donnees_a_fort_impact.grist import CandidateExtractSummary
 from datagouv_dags.utils.tchap import send_message
 
 MAX_FAILURE_MESSAGE_LENGTH = 500
-MAX_LISTED_DUPLICATE_IDS = 5
-MAX_DISPLAYED_ID_LENGTH = 40
+MAX_RENDERED_RECORDS = 10
 
 
 def run_url(run_id: str) -> str:
@@ -20,51 +25,64 @@ def run_url(run_id: str) -> str:
     return f"{AIRFLOW_URL}/dags/{DAG_ID}/runs/{run_id}"
 
 
-def _format_id_list(ids: tuple[str, ...]) -> str:
-    """Comma-separated ids, capped in count and per-id length."""
-    truncated = tuple(
-        id_[:MAX_DISPLAYED_ID_LENGTH] if len(id_) > MAX_DISPLAYED_ID_LENGTH else id_
-        for id_ in ids[:MAX_LISTED_DUPLICATE_IDS]
+def _dedupe(records: list[AlertEntry]) -> list[AlertEntry]:
+    """Drop records that are identical to an earlier one, preserving order."""
+    merged: list[AlertEntry] = []
+    for record in records:
+        if record not in merged:
+            merged.append(record)
+    return merged
+
+
+def _collect_records(ti: RuntimeTaskInstanceProtocol, dag: DAG) -> list[AlertEntry]:
+    """Merge the tapped records of every succeeded upstream task.
+
+    Args:
+        ti: Current task instance of the ``notification`` task.
+        dag: DAG whose upstream tasks are scanned.
+    """
+    records: list[AlertEntry] = []
+    for task_id in dag.task_ids:
+        # ``notification`` itself is also a task in ``dag.task_ids``; it is the
+        # one consuming the records, so it must not be scanned as an upstream.
+        if task_id == ti.task_id:
+            continue
+        # Crashed/skipped tasks have no return value: their own ``FAILURE_ALERT``
+        # already reported the failure, so merge would double-notify.
+        if not ti.xcom_pull(task_ids=task_id):
+            continue
+        records.extend(ti.xcom_pull(task_ids=task_id, key=ALERT_XCOM_KEY) or ())
+    return _dedupe(records)
+
+
+def format_summary_message(records: list[AlertEntry], run_id: str) -> str:
+    """Tchap message from the collected anomaly lines.
+
+    Subject reflects the worst severity: ``error`` → ``échec``, else
+    ``avertissement``.
+    Records past ``MAX_RENDERED_RECORDS`` are replaced by an overflow line.
+    """
+    subject = (
+        f"🔥 *[échec {DAG_ID}]*"
+        if any(record["severity"] == "error" for record in records)
+        else f"⚠️ *[avertissement {DAG_ID}]*"
     )
-    listed = ", ".join(truncated)
-    if len(ids) > MAX_LISTED_DUPLICATE_IDS:
-        listed += "…"
-    return listed
-
-
-def format_summary_message(summary: CandidateExtractSummary | None, run_id: str) -> str:
-    """Tchap message for the run summary; None when the producing task failed."""
+    lines = [record["message"] for record in records]
+    if len(lines) > MAX_RENDERED_RECORDS:
+        overflow = len(lines) - MAX_RENDERED_RECORDS
+        lines = lines[:MAX_RENDERED_RECORDS]
+        lines.append(f"… et {overflow} autres anomalies (voir le run)")
     link = f"\n\n[Voir le run]({run_url(run_id)})"
-    if summary is None:
-        return (
-            f"⚠️ *{DAG_ID}* : bilan du run indisponible "
-            f"(enrichissement interrompu).{link}"
-        )
-    message_parts = [
-        f"*{DAG_ID}* : bilan du run",
-        f"Candidats détectés : {summary.found}",
-    ]
-    if summary.unfilled_row_count > 0:
-        message_parts.append(f"Lignes non renseignées : {summary.unfilled_row_count}")
-    if summary.redundant_row_count > 0:
-        message_parts.append(f"Lignes en doublon : {summary.redundant_row_count}")
-        message_parts.append(
-            f"IDs en doublon : {_format_id_list(summary.duplicate_ids)}"
-        )
-    if summary.invalid_row_count > 0:
-        message_parts.append(f"Lignes invalides : {summary.invalid_row_count}")
-        message_parts.append(f"IDs invalides : {_format_id_list(summary.invalid_ids)}")
-    message_parts.append(link)
-    return "\n\n".join(message_parts)
+    return "\n\n".join([subject, *lines]) + link
 
 
-def send_summary_notification(
-    summary: CandidateExtractSummary | None, run_id: str
-) -> None:
-    """Send the run summary alert to Tchap; silent when the run is healthy."""
-    if summary is not None and not summary.needs_attention:
+def send_summary_notification() -> None:
+    """Send the consolidated Tchap alert for the run; silent when nothing abnormal was logged."""
+    context = get_current_context()
+    records = _collect_records(context["ti"], context["dag"])
+    if not records:
         return
-    send_message(format_summary_message(summary, run_id))
+    send_message(format_summary_message(records, context["run_id"]))
 
 
 def format_failure_message(exception: BaseException | str, run_id: str) -> str:

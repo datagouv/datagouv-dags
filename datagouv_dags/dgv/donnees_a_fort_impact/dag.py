@@ -38,4 +38,6 @@ with DAG(
     tags=["datagouv", "grist", "donnees-a-fort-impact"],
     default_args=default_args,
 ):
-    notification(extract_candidates())
+    extract = extract_candidates()
+    # notification() takes no input, so `>>` alone pins it after extract.
+    extract >> notification()

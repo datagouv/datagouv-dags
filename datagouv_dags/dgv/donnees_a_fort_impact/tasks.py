@@ -2,11 +2,11 @@
 
 import logging
 
-from airflow.sdk import get_current_context, task
+from airflow.sdk import task
 
+from datagouv_dags.dgv.donnees_a_fort_impact.alert_logger import get_alert_logger
 from datagouv_dags.dgv.donnees_a_fort_impact.config import GRIST_CANDIDATES_TABLE
 from datagouv_dags.dgv.donnees_a_fort_impact.grist import (
-    CandidateExtract,
     extract_candidate_ids,
     read_candidates_table,
 )
@@ -15,20 +15,35 @@ from datagouv_dags.dgv.donnees_a_fort_impact.notifications import (
     send_summary_notification,
 )
 
+alert_logger = get_alert_logger()
+
 
 @task(on_failure_callback=[FAILURE_ALERT])
-def extract_candidates() -> CandidateExtract:
+def extract_candidates() -> tuple[str, ...]:
     """Read the Grist candidates table, filter ids and log the list and its count."""
     extract = extract_candidate_ids(read_candidates_table())
     logging.info(
         f"Found {len(extract.ids)} datasets in Grist table "
         f"{GRIST_CANDIDATES_TABLE}: {extract.ids}"
     )
-    return extract
+    if extract.summary.found == 0:
+        alert_logger.warning("Aucun ID de dataset détecté (table vide)")
+    if extract.summary.unfilled_row_count > 0:
+        alert_logger.warning(
+            f"ID de dataset manquants : {extract.summary.unfilled_row_count}"
+        )
+    if extract.summary.redundant_row_count > 0:
+        alert_logger.warning(
+            f"ID de dataset en doublon : {extract.summary.redundant_row_count}"
+        )
+    if extract.summary.invalid_row_count > 0:
+        alert_logger.warning(
+            f"ID de dataset invalides : {extract.summary.invalid_row_count}"
+        )
+    return extract.ids
 
 
 @task(trigger_rule="all_done", on_failure_callback=[FAILURE_ALERT])
-def notification(extract: CandidateExtract | None) -> None:
-    """Send a Tchap alert when the run is abnormal; stay silent on success."""
-    run_id = get_current_context()["run_id"]
-    send_summary_notification(extract.summary if extract is not None else None, run_id)
+def notification() -> None:
+    """Send a Tchap alert when the run logged anomalies; stay silent on success."""
+    send_summary_notification()

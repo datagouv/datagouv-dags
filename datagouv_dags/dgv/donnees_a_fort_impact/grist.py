@@ -35,22 +35,13 @@ class CandidateExtractSummary:
     redundant_row_count: int = 0
     invalid_row_count: int = 0
 
-    @property
-    def needs_attention(self) -> bool:
-        """True when the run is abnormal: unfilled rows, redundant rows, or invalid ids present."""
-        return (
-            self.unfilled_row_count > 0
-            or self.redundant_row_count > 0
-            or self.invalid_row_count > 0
-        )
-
 
 @dataclass(frozen=True)
 class CandidateExtract:
-    """Valid candidate ids for enrichment, plus the extraction summary.
+    """Valid candidate ids for enrichment, plus the extraction diagnostics.
 
     - ``ids``: deduplicated valid dataset ids, in first occurrence order.
-    - ``summary``: run-level counts and anomalous ids, the notification payload.
+    - ``summary``: run-level counts and anomalous ids, logged by the tasks.
     """
 
     ids: tuple[str, ...]
@@ -68,9 +59,9 @@ def extract_candidate_ids(table: pd.DataFrame) -> CandidateExtract:
     """Filter blank (NaN/empty/whitespace), duplicate and invalid dataset ids.
 
     Returns the valid ids for enrichment plus a summary of the anomalies for
-    the final notification. Grist has no unique constraint on the dataset-id
-    column, so duplicate rows are deduplicated for processing (first occurrence,
-    order preserved); the distinct duplicated and invalid ids are kept to alert
+    the tasks to log. Grist has no unique constraint on the dataset-id column,
+    so duplicate rows are deduplicated for processing (first occurrence, order
+    preserved); the distinct duplicated and invalid ids are kept to alert
     maintainers until the table is cleaned.
     """
     if GRIST_DATASET_ID_COLUMN not in table.columns:

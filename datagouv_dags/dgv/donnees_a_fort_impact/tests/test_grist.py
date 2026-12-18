@@ -7,7 +7,6 @@ from datagouv_dags.dgv.donnees_a_fort_impact.config import (
     GRIST_DOC_ID,
 )
 from datagouv_dags.dgv.donnees_a_fort_impact.grist import (
-    CandidateExtractSummary,
     extract_candidate_ids,
     read_candidates_table,
 )
@@ -103,14 +102,6 @@ def test_empty_table():
     extract = extract_candidate_ids(pd.DataFrame({GRIST_DATASET_ID_COLUMN: []}))
     assert extract.ids == ()
     assert extract.summary.unfilled_row_count == 0
-
-
-def test_needs_attention_when_abnormal():
-    assert not CandidateExtractSummary().needs_attention
-    assert CandidateExtractSummary(unfilled_row_count=2).needs_attention
-    assert not CandidateExtractSummary(found=5).needs_attention
-    assert CandidateExtractSummary(redundant_row_count=2).needs_attention
-    assert CandidateExtractSummary(invalid_row_count=2).needs_attention
 
 
 def test_summary_counters_are_derived_from_ids():
