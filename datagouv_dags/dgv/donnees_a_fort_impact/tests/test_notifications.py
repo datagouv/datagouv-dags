@@ -154,6 +154,18 @@ def test_send_summary_notification_silent_when_no_records(
     assert sent_messages == ["sentinel"]
 
 
+def test_send_summary_notification_collects_falsy_return_value(
+    current_context, sent_messages, fake_ti, fake_dag
+):
+    ti = fake_ti("notification")
+    ti._xcom[("producer_a", "return_value")] = ()
+    ti._xcom[("producer_a", ALERT_XCOM_KEY)] = [_warning("Anomalie 1")]
+    current_context(ti, fake_dag(["producer_a", "notification"]))
+    send_summary_notification()
+    assert len(sent_messages) == 1
+    assert "Anomalie 1" in sent_messages[0]
+
+
 def test_send_summary_notification_dedupes_identical_records(
     current_context, sent_messages, fake_ti, fake_dag
 ):

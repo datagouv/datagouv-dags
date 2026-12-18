@@ -49,7 +49,7 @@ def _collect_records(ti: RuntimeTaskInstanceProtocol, dag: DAG) -> list[AlertEnt
             continue
         # Crashed/skipped tasks have no return value: their own ``FAILURE_ALERT``
         # already reported the failure, so merge would double-notify.
-        if not ti.xcom_pull(task_ids=task_id):
+        if ti.xcom_pull(task_ids=task_id) is None:
             continue
         records.extend(ti.xcom_pull(task_ids=task_id, key=ALERT_XCOM_KEY) or ())
     return _dedupe(records)
