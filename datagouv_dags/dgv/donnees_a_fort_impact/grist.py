@@ -1,6 +1,5 @@
 """Grist reads for the candidates table and candidate-id filtering."""
 
-import re
 from dataclasses import dataclass
 
 import pandas as pd
@@ -10,12 +9,8 @@ from datagouv_dags.dgv.donnees_a_fort_impact.config import (
     GRIST_DATASET_ID_COLUMN,
     GRIST_DOC_ID,
 )
+from datagouv_dags.utils.datagouv import is_valid_dataset_id
 from datagouv_dags.utils.grist import GristTable
-
-# data.gouv.fr dataset ids are MongoDB ObjectIds (24 lowercase hex). Not a
-# contract: check against real ids (or the data.gouv API) if the format ever
-# stops matching accepted values.
-DATASET_ID_RE = re.compile(r"^[0-9a-f]{24}$")
 
 
 @dataclass(frozen=True)
@@ -69,16 +64,6 @@ def read_candidates_table() -> pd.DataFrame:
     )
 
 
-def _is_valid_id(id_: str) -> bool:
-    """True when the id looks like a data.gouv.fr dataset id (MongoDB ObjectId).
-
-    The id lands in data.gouv API paths/queries and in Tchap messages, so only
-    the exact 24-hex format is accepted: slugs, UUIDs, and any value with
-    URL/control characters (or an oversized string) are rejected outright.
-    """
-    return DATASET_ID_RE.fullmatch(id_) is not None
-
-
 def extract_candidate_ids(table: pd.DataFrame) -> CandidateExtract:
     """Filter blank (NaN/empty/whitespace), duplicate and invalid dataset ids.
 
@@ -98,15 +83,17 @@ def extract_candidate_ids(table: pd.DataFrame) -> CandidateExtract:
     values = table[GRIST_DATASET_ID_COLUMN].fillna("").astype(str).str.strip()
 
     filled = values[values != ""].tolist()
-    valid = [id_ for id_ in filled if _is_valid_id(id_)]
+    valid = [id_ for id_ in filled if is_valid_dataset_id(id_)]
 
     # empty values
     unfilled_row_count = len(values) - len(filled)
 
     # invalid values - kept for notifying
-    invalid_ids = tuple(dict.fromkeys(id_ for id_ in filled if not _is_valid_id(id_)))
+    invalid_ids = tuple(
+        dict.fromkeys(id_ for id_ in filled if not is_valid_dataset_id(id_))
+    )
     # (including duplicates)
-    invalid_row_count = sum(1 for id_ in filled if not _is_valid_id(id_))
+    invalid_row_count = sum(1 for id_ in filled if not is_valid_dataset_id(id_))
 
     # duplicate values - kept for notifying
     counts = {id_: valid.count(id_) for id_ in dict.fromkeys(valid)}

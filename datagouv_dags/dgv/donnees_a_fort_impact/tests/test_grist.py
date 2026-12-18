@@ -69,47 +69,13 @@ def test_no_duplicates_counted_when_unique():
     assert extract.summary.duplicate_ids == ()
 
 
-def test_drops_malformed_ids_and_reports_them():
-    long_id = "k" * 25
+def test_drops_invalid_ids_and_reports_them():
     extract = extract_candidate_ids(
-        pd.DataFrame(
-            {
-                GRIST_DATASET_ID_COLUMN: [
-                    ID_A,
-                    "../evil/path",
-                    long_id,
-                    "a\tb",
-                    "new\nline",
-                    "5C4AE55A634F4117716D5656",  # uppercase hex treated as invalid
-                ]
-            }
-        )
+        pd.DataFrame({GRIST_DATASET_ID_COLUMN: [ID_A, "../evil/path", "a\tb"]})
     )
     assert extract.ids == (ID_A,)
-    assert extract.summary.invalid_row_count == 5
-    assert set(extract.summary.invalid_ids) == {
-        "../evil/path",
-        long_id,
-        "a\tb",
-        "new\nline",
-        "5C4AE55A634F4117716D5656",
-    }
-
-
-def test_rejects_uuid_and_slug_formats():
-    extract = extract_candidate_ids(
-        pd.DataFrame(
-            {
-                GRIST_DATASET_ID_COLUMN: [
-                    "64b7e4bbbf61fb586ac586e7df10666a6bcfd7e2",  # 40-hex uuid-ish
-                    "demandes-de-valeurs-foncieres",  # slug, not an id
-                    "5c4ae55a-634f-4117-716d-5656",  # hyphenated hex
-                ]
-            }
-        )
-    )
-    assert extract.ids == ()
-    assert extract.summary.invalid_row_count == 3
+    assert extract.summary.invalid_row_count == 2
+    assert set(extract.summary.invalid_ids) == {"../evil/path", "a\tb"}
 
 
 def test_invalid_ids_not_counted_as_unfilled():

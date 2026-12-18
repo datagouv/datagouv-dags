@@ -82,6 +82,21 @@ local_client = prod_client if AIRFLOW_ENV == "prod" else demo_client
 datagouv_session = requests.Session()
 datagouv_session.headers.update({"X-API-KEY": DATAGOUV_SECRET_API_KEY})
 
+# data.gouv.fr dataset ids are MongoDB ObjectIds (24 lowercase hex). Not a
+# contract: check against real ids (or the data.gouv API) if the format ever
+# stops matching accepted values.
+DATASET_ID_RE = re.compile(r"^[0-9a-f]{24}$")
+
+
+def is_valid_dataset_id(id_: str) -> bool:
+    """True when the value looks like a data.gouv.fr dataset id (MongoDB ObjectId).
+
+    The id lands in data.gouv API paths/queries and in Tchap messages, so only
+    the exact 24-hex format is accepted: slugs, UUIDs, and any value with
+    URL/control characters (or an oversized string) are rejected outright.
+    """
+    return DATASET_ID_RE.fullmatch(id_) is not None
+
 
 @simple_connection_retry
 def create_post(
