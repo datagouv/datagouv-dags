@@ -1,0 +1,13 @@
+{
+    "source_page": "https://www.ess-france.org/fr/la-liste-des-entreprises-de-less",
+    "csv": {
+        "demo": {
+            "dataset_id": "6b24ea93593f9e22603c549e",
+            "resource_id": "30a6033c-6177-40c2-ae4a-81e24f670634"
+        },
+        "prod": {
+            "dataset_id": "6b22b65f93165cfb25bbb377",
+            "resource_id": "d8e60ca8-354c-4571-a8d9-15170b77cded"
+        }
+    }
+}
