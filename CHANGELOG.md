@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0 (2026-12-18)
+
+- feat: add ESS consolidation DAG ([#823](https://github.com/datagouv/datagouv-dags/pull/823))
+- fix(grist): pace and retry requests to avoid Incapsula WAF blocks ([#968](https://github.com/datagouv/datagouv-dags/pull/968))
+- refactor: reduce coupling in utils ([#967](https://github.com/datagouv/datagouv-dags/pull/967))
+
+
 ## 0.1.0 (2026-12-14)
 
 - feat(hvd): pick the most relevant dataservice ([#944](https://github.com/datagouv/datagouv-dags/pull/944))
