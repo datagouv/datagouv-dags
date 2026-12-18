@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1 (2026-12-18)
+
+- fix: publish ESS to prod ([#978](https://github.com/datagouv/datagouv-dags/pull/978))
+
+
 ## 0.2.0 (2026-12-18)
 
 - feat: add ESS consolidation DAG ([#823](https://github.com/datagouv/datagouv-dags/pull/823))
