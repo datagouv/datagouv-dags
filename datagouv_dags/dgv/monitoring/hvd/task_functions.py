@@ -1,11 +1,13 @@
 import logging
 from collections.abc import Callable
-from datetime import datetime
+from datetime import UTC, datetime
+from email.utils import parsedate_to_datetime
 from io import StringIO
 
 import pandas as pd
 import requests
 from airflow.sdk import task
+from tenacity import RetryCallState, wait_exponential
 from unidecode import unidecode
 
 from datagouv_dags.config import (
@@ -19,7 +21,12 @@ from datagouv_dags.utils.grist import (
     GristTable,
     get_unique_values_from_multiple_choice_column,
 )
-from datagouv_dags.utils.retry import RequestRetry
+from datagouv_dags.utils.retry import (
+    TRANSIENT_STATUS_CODES,
+    TransientHTTPError,
+    is_retryable_transient,
+    retry_on,
+)
 from datagouv_dags.utils.s3 import S3Client
 from datagouv_dags.utils.tchap import send_message
 
@@ -340,26 +347,75 @@ def get_certified_organization_ids() -> set[str]:
     )
 
 
+class DatagouvApiUnreachable(RuntimeError):
+    """The HVD pass cannot continue safely while the data.gouv API is down."""
+
+
+_MAX_WAIT = 60
+_backoff = wait_exponential(multiplier=10, max=_MAX_WAIT)
+
+
+def _hvd_wait(state: RetryCallState) -> float:
+    """Respect Retry-After without sleeping beyond the local retry limit."""
+    delay = _backoff(state)
+    exc = state.outcome.exception() if state.outcome else None
+    if not isinstance(exc, TransientHTTPError):
+        return delay
+    value = exc.response.headers.get("Retry-After", "").strip()
+    if not value:
+        return delay
+    try:
+        if value.isascii() and value.isdigit():
+            seconds = float(value)
+        else:
+            date = parsedate_to_datetime(value)
+            if date.tzinfo is None:
+                date = date.replace(tzinfo=UTC)
+            seconds = (date - datetime.now(UTC)).total_seconds()
+    except (ValueError, TypeError, OverflowError):
+        return delay
+    if seconds > _MAX_WAIT:
+        raise DatagouvApiUnreachable(
+            f"{exc}: Retry-After exceeds {_MAX_WAIT}s, aborting HVD pass"
+        ) from exc
+    return max(delay, seconds)
+
+
+@retry_on(is_retryable_transient, wait=_hvd_wait)
+def _request_hvd(get: Callable, url: str, **kwargs) -> requests.Response:
+    # One budget for transport and HTTP failures. Wrapping RequestRetry.get
+    # here would nest its connection retries inside each HTTP attempt.
+    response = get(url, **kwargs)
+    status = response.status_code
+    if status in TRANSIENT_STATUS_CODES or 500 <= status < 600:
+        raise TransientHTTPError(response, f"HTTP {status} for {url}")
+    return response
+
+
+def _fetch_hvd_record(get: Callable | None, url: str, **kwargs) -> requests.Response:
+    if get is None:
+        get = requests.get
+        kwargs["timeout"] = 30
+    try:
+        return _request_hvd(get, url, **kwargs)
+    except (requests.RequestException, TransientHTTPError) as exc:
+        raise DatagouvApiUnreachable(
+            f"data.gouv API unreachable at {url} after retries "
+            f"({type(exc).__name__}: {exc}) — aborting HVD pass"
+        ) from exc
+
+
 def fetch_contact_point(
     url: str,
-    get: Callable = RequestRetry.get,
+    get: Callable | None = None,
 ) -> dict:
     """Fetch the ``contact_point`` of a data.gouv record.
 
-    Returns an empty dict when the record has no contact point or answers with
-    an HTTP error. Raises ``DatagouvApiUnreachable`` when the API stays
-    unreachable after the connection retries of ``get`` and ``RuntimeError`` on
-    an unexpected payload, so a metadata build never silently mixes old and new
-    enrichment values.
+    Returns an empty dict for a missing contact or a non-retryable HTTP
+    error. A persistent outage raises ``DatagouvApiUnreachable`` and an
+    unexpected payload raises ``RuntimeError``.
     """
-    try:
-        response = get(url)
-    except requests.exceptions.RequestException as exc:
-        raise DatagouvApiUnreachable(
-            f"data.gouv API unreachable to fetch contact point at {url} even "
-            f"after connection retries ({type(exc).__name__}: {exc}) — the "
-            "metadata build is aborted to avoid a mix of obsolete and fresh data"
-        ) from exc
+    response = _fetch_hvd_record(get, url)
     if not response.ok:
         logging.warning(
             "No contact point for %s: data.gouv API returned HTTP %s",
@@ -458,7 +514,7 @@ def dataservice_information(
     dataset_categories: list[str] | None = None,
     dataset_org_id: str | None = None,
     certified_organization_ids: set[str] | None = None,
-    get: Callable = RequestRetry.get,
+    get: Callable | None = None,
 ) -> tuple[str | None, str | None, str | None, str | None, str | None]:
     """Get the dataservice information from a dataset_id.
 
@@ -616,31 +672,19 @@ def build_df_for_grist():
     df_datasets.to_csv(TMP_FOLDER + "fresh_hvd_metadata.csv", index=False, sep=";")
 
 
-class DatagouvApiUnreachable(RuntimeError):
-    """data.gouv API could not be reached even after connection retries."""
-
-
 def update_dataset_quality(
     dataset_id: str,
     table: GristTable,
-    get: Callable = RequestRetry.get,
+    get: Callable | None = None,
 ) -> bool:
     """Fetch the data.gouv quality metrics of one dataset and store them in Grist.
 
     Returns True when the quality was updated, False when the dataset was marked
-    unreachable. Raises ``DatagouvApiUnreachable`` when the API stays unreachable
-    even after the connection retries of ``get``, so the DAG stops instead of
-    producing a mix of obsolete and fresh metrics.
+    unreachable. A persistent outage raises ``DatagouvApiUnreachable`` before
+    any quality or availability write for this dataset.
     """
     url = f"https://www.data.gouv.fr/api/1/datasets/{dataset_id}/"
-    try:
-        response = get(url, headers={"X-fields": "quality"})
-    except requests.exceptions.RequestException as exc:
-        raise DatagouvApiUnreachable(
-            f"data.gouv API unreachable for dataset {dataset_id} even after "
-            f"connection retries ({type(exc).__name__}: {exc}) — the update is "
-            "aborted to avoid a mix of obsolete and fresh quality metrics"
-        ) from exc
+    response = _fetch_hvd_record(get, url, headers={"X-fields": "quality"})
     if not response.ok:
         logging.error(
             "HVD quality for dataset %s: data.gouv API returned HTTP %s (%s)",
@@ -678,13 +722,13 @@ def update_dataset_quality(
 def update_all_qualities(
     dataset_ids: pd.Series,
     table: GristTable,
-    get: Callable = RequestRetry.get,
+    get: Callable | None = None,
 ) -> tuple[int, int]:
     """Update the quality metrics of many datasets, aborting if the API is down.
 
-    Returns ``(updated, unreachable)`` counts. A persisted API outage raises
-    ``DatagouvApiUnreachable`` through ``update_dataset_quality`` and interrupts
-    the whole pass, so no partially refreshed set is ever published.
+    Returns ``(updated, unreachable)`` counts. A persistent API outage raises
+    ``DatagouvApiUnreachable`` before the summary and the Grist export.
+    Earlier writes to Grist are not rolled back.
     """
     updated = 0
     unreachable = 0
@@ -703,26 +747,18 @@ def update_all_qualities(
 
 def fetch_removed_dataset_info(
     dataset_id: str,
-    get: Callable = RequestRetry.get,
+    get: Callable | None = None,
 ) -> tuple[str, str] | None:
     """Fetch ``(title, organization name)`` of a dataset no longer listed as HVD.
 
-    Returns None when data.gouv answers with an HTTP error on this dataset
-    (it may have been archived or deleted). Raises ``DatagouvApiUnreachable``
-    when the API stays unreachable even after the connection retries of ``get``
-    and ``RuntimeError`` on an unexpected payload, so that neither a network
-    outage nor an API contract change silently produces partial results.
+    Returns None on a non-retryable HTTP error (the dataset may have been
+    archived or deleted). A persistent outage raises ``DatagouvApiUnreachable``
+    and an unexpected payload raises ``RuntimeError``.
     """
     url = f"https://www.data.gouv.fr/api/1/datasets/{dataset_id}/"
-    try:
-        response = get(url, headers={"X-fields": "title,organization{name}"})
-    except requests.exceptions.RequestException as exc:
-        raise DatagouvApiUnreachable(
-            f"data.gouv API unreachable to inspect removed HVD dataset "
-            f"{dataset_id} even after connection retries ({type(exc).__name__}: "
-            f"{exc}) — the update is aborted to avoid a mix of obsolete and "
-            "fresh metrics"
-        ) from exc
+    response = _fetch_hvd_record(
+        get, url, headers={"X-fields": "title,organization{name}"}
+    )
     if not response.ok:
         logging.warning(
             "HVD dataset %s not reachable on data.gouv: HTTP %s (%s)",

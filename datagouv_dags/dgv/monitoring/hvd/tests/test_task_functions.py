@@ -1,12 +1,12 @@
 """Unit tests for the resilient per-dataset quality fetch.
 
 ``update_dataset_quality`` and ``update_all_qualities`` must distinguish
-recoverable failures (transport errors, HTTP errors) from DAG/API-contract bugs
-(unexpected payload), while aborting the whole pass when the API stays
-unreachable so that a mix of obsolete and fresh metrics is never published.
+transient outages from unavailable datasets and unexpected payloads.
+A persistent outage must interrupt the pass before the Grist export.
 """
 
 import logging
+from unittest.mock import Mock
 
 import pandas as pd
 import pytest
@@ -24,10 +24,18 @@ from datagouv_dags.dgv.monitoring.hvd.task_functions import (
 )
 
 
+@pytest.fixture(autouse=True)
+def waits(monkeypatch):
+    delays = []
+    monkeypatch.setattr("time.sleep", delays.append)
+    return delays
+
+
 class FakeResponse:
     def __init__(self, ok=True, status_code=200, payload=None):
         self.ok = ok
         self.status_code = status_code
+        self.headers = {}
         self._payload = payload
 
     def json(self):
@@ -73,15 +81,78 @@ def test_updates_quality_and_sets_unreachable_false():
     ]
 
 
-def test_http_error_marks_unreachable_and_returns_false(caplog):
+def test_404_marks_unreachable_without_retry(caplog):
     table = FakeTable()
-    assert not update_dataset_quality(
-        "abc123",
-        table,
-        get=fake_get(response=FakeResponse(ok=False, status_code=503)),
-    )
+    get = Mock(return_value=FakeResponse(ok=False, status_code=404))
+    assert not update_dataset_quality("abc123", table, get=get)
+    get.assert_called_once()
     assert table.calls == [({"id2": "abc123"}, {"unreachable": True})]
-    assert "HTTP 503" in caplog.text
+    assert "HTTP 404" in caplog.text
+
+
+@pytest.mark.parametrize("status", [408, 429, 500, 502, 503, 504, 599])
+def test_persistent_outage_aborts_without_marking_dataset(status, waits):
+    table = FakeTable()
+    get = Mock(return_value=FakeResponse(ok=False, status_code=status))
+    with pytest.raises(DatagouvApiUnreachable, match=str(status)):
+        update_dataset_quality("abc123", table, get=get)
+    assert get.call_count == 5
+    assert waits == [10, 20, 40, 60]
+    assert table.calls == []
+
+
+def test_transport_and_http_failures_share_one_retry_budget(monkeypatch, waits):
+    table = FakeTable()
+    limited = FakeResponse(ok=False, status_code=429)
+    limited.headers["Retry-After"] = "15"
+    request = Mock(
+        side_effect=[
+            limited,
+            requests.ReadTimeout(),
+            FakeResponse(ok=False, status_code=503),
+            requests.ConnectionError(),
+            FakeResponse(payload={"quality": {"metric": 1}}),
+        ]
+    )
+    monkeypatch.setattr(requests.Session, "request", request)
+    assert update_dataset_quality("abc123", table)
+    assert request.call_count == 5
+    assert all(call.kwargs["timeout"] == 30 for call in request.call_args_list)
+    assert waits == [15, 20, 40, 60]
+    assert table.calls == [({"id2": "abc123"}, {"metric": 1, "unreachable": False})]
+
+
+def test_retry_after_beyond_wait_limit_aborts_without_retry(waits):
+    table = FakeTable()
+    limited = FakeResponse(ok=False, status_code=429)
+    limited.headers["Retry-After"] = "120"
+    get = Mock(return_value=limited)
+    with pytest.raises(DatagouvApiUnreachable, match="Retry-After"):
+        update_dataset_quality("abc123", table, get=get)
+    get.assert_called_once()
+    assert waits == []
+    assert table.calls == []
+
+
+@pytest.mark.parametrize("fetch", [fetch_removed_dataset_info, fetch_contact_point])
+def test_outage_is_not_a_missing_record_or_contact(fetch):
+    get = Mock(return_value=FakeResponse(ok=False, status_code=503))
+    with pytest.raises(DatagouvApiUnreachable, match="abc123"):
+        fetch("abc123", get=get)
+    assert get.call_count == 5
+
+
+def test_mid_batch_outage_keeps_prior_writes_but_skips_success_summary(caplog):
+    caplog.set_level(logging.INFO)
+    table = FakeTable()
+    get = Mock(
+        side_effect=[FakeResponse(payload={"quality": {"metric": 1}})]
+        + [FakeResponse(ok=False, status_code=503)] * 5
+    )
+    with pytest.raises(DatagouvApiUnreachable, match="/b/"):
+        update_all_qualities(pd.Series(["a", "b", "c"]), table, get=get)
+    assert table.calls == [({"id2": "a"}, {"metric": 1, "unreachable": False})]
+    assert "Quality metrics: updated" not in caplog.text
 
 
 def test_connection_error_raises_after_retries():
