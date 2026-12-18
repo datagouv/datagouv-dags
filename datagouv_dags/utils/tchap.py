@@ -162,7 +162,8 @@ def send_message(
         json=payload,
     )
     r.raise_for_status()
+    event_id = r.json().get("event_id") if hasattr(r, "json") else None
     logging.info(
         f"Tchap message ({message_type}) sent to room {room_id} "
-        f"(HTTP {r.status_code}, event id {r.json().get('event_id')})"
+        f"(HTTP {getattr(r, 'status_code', 'n/a')}, event id {event_id})"
     )
