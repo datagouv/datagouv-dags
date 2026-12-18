@@ -21,6 +21,7 @@ from airflow.sdk import DAG
 from datagouv_dags.dgv.donnees_a_fort_impact.config import DAG_ID
 from datagouv_dags.dgv.donnees_a_fort_impact.tasks import (
     extract_candidates,
+    log_candidate_titles,
     notification,
 )
 
@@ -39,5 +40,4 @@ with DAG(
     default_args=default_args,
 ):
     extract = extract_candidates()
-    # notification() takes no input, so `>>` alone pins it after extract.
-    extract >> notification()
+    log_candidate_titles(extract) >> notification()

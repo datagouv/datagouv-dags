@@ -56,7 +56,6 @@ def current_context(monkeypatch):
 @pytest.fixture
 def sent_messages(monkeypatch):
     """Capture Tchap messages: notifications are asserted on, never really sent."""
-
     sent = []
     monkeypatch.setattr(f"{NOTIFICATIONS_MODULE}.send_message", sent.append)
     return sent
